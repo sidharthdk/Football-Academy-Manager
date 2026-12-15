@@ -19,9 +19,9 @@ import { PageHeader, Panel } from '@/components/ui/Layout';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { EmptyState, ErrorState, LoadingRegion, Skeleton } from '@/components/ui/States';
 
-export function CoachDashboard({ coachId }: { coachId: string }) {
-  const { status, data, error, reload } = useResource(`coach-dashboard:${coachId}`, (signal) =>
-    getCoachDashboard(coachId, signal),
+export function CoachDashboard() {
+  const { status, data, error, reload } = useResource('coach-dashboard', (signal) =>
+    getCoachDashboard(signal),
   );
 
   if (status === 'loading') {

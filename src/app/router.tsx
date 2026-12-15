@@ -5,6 +5,7 @@ import { DashboardPage } from '@/pages/DashboardPage';
 import { NotFoundPage, PlannedModulePage } from '@/pages/PlannedModulePage';
 import { PlayerProfilePage } from '@/pages/PlayerProfilePage';
 import { PlayersPage } from '@/pages/PlayersPage';
+import { SettingsPage } from '@/pages/SettingsPage';
 
 export const router = createBrowserRouter([
   {
@@ -21,7 +22,7 @@ export const router = createBrowserRouter([
       { path: 'forms', element: <PlannedModulePage moduleKey="forms" /> },
       { path: 'communications', element: <PlannedModulePage moduleKey="communications" /> },
       { path: 'tournaments', element: <PlannedModulePage moduleKey="tournaments" /> },
-      { path: 'settings', element: <PlannedModulePage moduleKey="settings" /> },
+      { path: 'settings', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

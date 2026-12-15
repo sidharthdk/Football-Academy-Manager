@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSession } from '@/app/session';
-import { getReferenceData, listSessions, visibleSquadIds } from '@/data/api';
+import { getReferenceData, listSessions } from '@/data/api';
 import { useResource } from '@/hooks/useResource';
 import { addDays, formatLongDate, isValidISODate, todayISO } from '@/lib/format';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -31,12 +31,18 @@ export function AttendancePage() {
   const batchFilter = searchParams.get('batch') ?? 'all';
   const requestedSessionId = searchParams.get('session');
 
-  const scope = visibleSquadIds(user);
-  const scopeKey = scope ? Array.from(scope).sort().join(',') : 'all';
-
-  const refRes = useResource('reference', (signal) => getReferenceData(signal));
-  const sessionsRes = useResource(`sessions:${date}:${scopeKey}`, (signal) =>
-    listSessions({ date, squadIds: scope }, signal),
+  const refRes = useResource(`reference:${user.id}`, (signal) => getReferenceData(signal));
+  const sessionsRes = useResource(
+    `sessions:${user.id}:${date}:${locationFilter}:${batchFilter}`,
+    (signal) =>
+      listSessions(
+        {
+          date,
+          locationId: locationFilter === 'all' ? undefined : locationFilter,
+          batchId: batchFilter === 'all' ? undefined : batchFilter,
+        },
+        signal,
+      ),
   );
 
   function updateParams(patch: Record<string, string | null>) {
@@ -194,7 +200,6 @@ export function AttendancePage() {
             <AttendanceSheet
               key={selectedSessionId}
               sessionId={selectedSessionId}
-              actorName={user.name}
               onSessionUpdated={sessionsRes.reload}
               onDirtyChange={setSheetDirty}
             />

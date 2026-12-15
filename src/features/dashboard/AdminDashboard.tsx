@@ -96,7 +96,7 @@ export function AdminDashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Academy overview"
-        description={`${formatLongDate(data.date)} · Sample data for operational review`}
+        description={`${formatLongDate(data.date)} · Chennai Academy Operations`}
         actions={
           <>
             <ButtonLink to="/attendance" variant="secondary">

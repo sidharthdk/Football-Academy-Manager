@@ -26,12 +26,10 @@ const selectedButtonStyles: Record<AttendanceStatus, string> = {
 
 export function AttendanceSheet({
   sessionId,
-  actorName,
   onSessionUpdated,
   onDirtyChange,
 }: {
   sessionId: string;
-  actorName: string;
   onSessionUpdated: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }) {
@@ -134,7 +132,7 @@ export function AttendanceSheet({
     setSaving(true);
     setSaveError(null);
     try {
-      const updated = await saveAttendance(detail.id, activeMap, actorName);
+      const updated = await saveAttendance(detail.id, activeMap);
       mutate(updated);
       setDraft(null);
       onSessionUpdated();
@@ -152,7 +150,7 @@ export function AttendanceSheet({
     if (!detail) return;
     setCancelling(true);
     try {
-      await cancelSession(detail.id, reason, actorName);
+      await cancelSession(detail.id, reason);
       const refreshed = await getSessionDetail(detail.id);
       if (refreshed) mutate(refreshed);
       setDraft(null);

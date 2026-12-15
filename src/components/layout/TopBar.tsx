@@ -1,5 +1,5 @@
-import { useLocation } from 'react-router';
-import { ChevronsUpDown, Menu as MenuIcon } from 'lucide-react';
+import { useLocation, useNavigate } from 'react-router';
+import { ChevronsUpDown, LogOut, Menu as MenuIcon } from 'lucide-react';
 import { findNavItem } from '@/app/navigation';
 import { useSession } from '@/app/session';
 import { Avatar } from '@/components/ui/Avatar';
@@ -8,36 +8,19 @@ import { IconButton } from '@/components/ui/Button';
 import {
   Menu,
   MenuContent,
+  MenuItem,
   MenuLabel,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
 } from '@/components/ui/Menu';
-import { useToast } from '@/components/ui/Toast';
-import type { Role } from '@/types/domain';
 
 export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
-  const { user, role, switchRole } = useSession();
+  const { user, role, authMode, signOut } = useSession();
   const { pathname } = useLocation();
-  const toast = useToast();
+  const navigate = useNavigate();
 
   const currentNav = findNavItem(pathname);
   const sectionLabel = pathname.startsWith('/players/') ? 'Player profile' : (currentNav?.label ?? 'Football Academy');
-
-  function handleRoleChange(nextValue: string) {
-    const nextRole: Role = nextValue === 'coach' ? 'coach' : 'admin';
-    if (nextRole === role) return;
-    switchRole(nextRole);
-    toast.notify({
-      tone: 'info',
-      title: nextRole === 'admin' ? 'Switched to Admin view' : 'Switched to Coach view',
-      description:
-        nextRole === 'admin'
-          ? 'Signed in as Priya Raghavan · Full academy access.'
-          : 'Signed in as Karthik Subramanian · U14 Academy A & U16 Academy.',
-    });
-  }
 
   return (
     <header className="sticky top-0 z-[var(--z-sticky)] h-[var(--spacing-topbar)] border-b border-line-subtle bg-surface">
@@ -50,18 +33,20 @@ export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
             className="lg:hidden"
           />
           <span className="truncate text-table font-medium text-ink">{sectionLabel}</span>
-          <span className="hidden sm:inline-flex">
-            <Badge tone="neutral" dot={false}>
-              Sample data
-            </Badge>
-          </span>
+          {authMode === 'dev-local' && (
+            <span className="hidden sm:inline-flex">
+              <Badge tone="accent" dot={false}>
+                Local dev
+              </Badge>
+            </span>
+          )}
         </div>
 
         <Menu>
           <MenuTrigger asChild>
             <button
               type="button"
-              aria-label={`Switch account or role. Currently ${user.name} (${role === 'admin' ? 'Admin' : 'Coach'})`}
+              aria-label={`Account menu for ${user.name} (${role === 'admin' ? 'Admin' : 'Coach'})`}
               className="flex min-h-9 max-w-[14rem] items-center gap-2.5 rounded-control px-2 py-1 text-left transition-colors duration-150 hover:bg-fill sm:max-w-xs"
             >
               <Avatar name={user.name} size="sm" />
@@ -78,19 +63,26 @@ export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
             </button>
           </MenuTrigger>
           <MenuContent align="end" className="w-72">
-            <MenuLabel>Preview role</MenuLabel>
-            <MenuRadioGroup value={role} onValueChange={handleRoleChange}>
-              <MenuRadioItem value="admin" description="Priya Raghavan · Full academy access">
-                Admin
-              </MenuRadioItem>
-              <MenuRadioItem value="coach" description="Karthik Subramanian · U14 Academy A, U16 Academy">
-                Coach
-              </MenuRadioItem>
-            </MenuRadioGroup>
-            <MenuSeparator />
-            <div className="px-2.5 py-1.5 text-meta text-ink-secondary">
-              Role preview switches visible navigation and squad scope locally.
+            <MenuLabel>Signed in</MenuLabel>
+            <div className="px-2.5 py-1.5">
+              <p className="truncate text-table font-medium text-ink">{user.name}</p>
+              <p className="truncate text-meta text-ink-secondary">{user.email}</p>
+              <p className="mt-1 text-meta text-ink-secondary">
+                {role === 'admin'
+                  ? 'Administrator · Full academy access'
+                  : `Head Coach · ${user.squadIds.length} assigned squad${user.squadIds.length === 1 ? '' : 's'}`}
+              </p>
             </div>
+            <MenuSeparator />
+            <MenuItem
+              icon={<LogOut className="size-4" aria-hidden="true" />}
+              onSelect={() => {
+                navigate('/', { replace: true });
+                void signOut();
+              }}
+            >
+              Sign out
+            </MenuItem>
           </MenuContent>
         </Menu>
       </div>

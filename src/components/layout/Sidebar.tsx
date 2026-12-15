@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { cn } from '@/lib/cn';
 import { visibleNavItems } from '@/app/navigation';
+import { useSession } from '@/app/session';
 import type { Role } from '@/types/domain';
 
 function SidebarBrand() {
@@ -73,12 +74,15 @@ function NavList({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 }
 
 function SidebarFooter({ role }: { role: Role }) {
+  const { authMode } = useSession();
   return (
     <div className="border-t border-line-subtle px-4 py-3">
       <p className="text-meta text-ink-secondary">
-        {role === 'admin' ? 'Admin view · All squads' : 'Coach view · Assigned squads'}
+        {role === 'admin' ? 'Admin access · All squads' : 'Coach access · Assigned squads'}
       </p>
-      <p className="mt-0.5 text-meta text-ink-tertiary">Demonstration data active</p>
+      {authMode === 'dev-local' && (
+        <p className="mt-0.5 text-meta text-ink-tertiary">Local development API</p>
+      )}
     </div>
   );
 }

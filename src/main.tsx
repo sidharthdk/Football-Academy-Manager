@@ -11,10 +11,10 @@ if (!rootEl) throw new Error('Missing #root element');
 
 createRoot(rootEl).render(
   <StrictMode>
-    <SessionProvider>
-      <ToastProvider>
+    <ToastProvider>
+      <SessionProvider>
         <RouterProvider router={router} />
-      </ToastProvider>
-    </SessionProvider>
+      </SessionProvider>
+    </ToastProvider>
   </StrictMode>,
 );

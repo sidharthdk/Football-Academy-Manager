@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { createPlayer } from '@/data/api';
+import { ApiError, createPlayer } from '@/data/api';
 import { ageGroupFor, ageOn, isValidEmail, isValidIndianMobile, todayISO } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -146,6 +146,18 @@ export function AddPlayerDialog({
       onOpenChange(false);
       onCreated(created);
     } catch (err) {
+      if (err instanceof ApiError && err.fields) {
+        setErrors({
+          firstName: err.fields.firstName,
+          lastName: err.fields.lastName,
+          dateOfBirth: err.fields.dateOfBirth,
+          squadId: err.fields.squadId,
+          batchId: err.fields.batchId,
+          guardianName: err.fields['guardian.name'],
+          guardianPhone: err.fields['guardian.phone'],
+          guardianEmail: err.fields['guardian.email'],
+        });
+      }
       setSubmitError(err instanceof Error ? err.message : 'Could not add this player. Please try again.');
     } finally {
       setSubmitting(false);

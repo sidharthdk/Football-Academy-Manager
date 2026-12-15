@@ -154,13 +154,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/settings',
     icon: Settings,
     roles: ['admin'],
-    implemented: false,
+    implemented: true,
     summary: 'Academy grounds, batches, fee tiers and staff permissions.',
-    plannedFeatures: [
-      'Manage Chennai grounds, turf slots and weekly batch timetables.',
-      'Add coaches and assign squad-level access.',
-      'Configure age-group cutoffs and registration checklists.',
-    ],
   },
 ];
 

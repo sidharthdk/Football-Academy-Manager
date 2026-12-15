@@ -238,22 +238,24 @@ export async function getAdminDashboard(db: D1Database, date: string = todayIST(
     status: t.status,
   }));
 
-  const feeItems = (feesRes.results ?? []).map((f) => ({
-    id: f.id,
-    playerId: f.student_id,
-    period: f.period_label,
-    amount: paiseToRupees(f.balance_paise),
+  const feeEntries = (feesRes.results ?? []).map((f) => ({
     amountPaise: f.balance_paise,
-    dueDate: f.due_date,
-    ...(f.last_reminder_at ? { lastReminderAt: f.last_reminder_at } : {}),
-    playerName: f.player_name,
-    squadName: f.squad_name,
-    guardianName: f.guardian_name,
-    guardianPhone: f.guardian_phone,
+    item: {
+      id: f.id,
+      playerId: f.student_id,
+      period: f.period_label,
+      amount: paiseToRupees(f.balance_paise),
+      dueDate: f.due_date,
+      ...(f.last_reminder_at ? { lastReminderAt: f.last_reminder_at } : {}),
+      playerName: f.player_name,
+      squadName: f.squad_name,
+      guardianName: f.guardian_name,
+      guardianPhone: f.guardian_phone,
+    },
   }));
-  const overdueFees = feeItems.filter((f) => f.dueDate < date);
-  const dueSoonFees = feeItems.filter((f) => f.dueDate >= date);
-  const overduePaise = overdueFees.reduce((sum, f) => sum + f.amountPaise, 0);
+  const overdueEntries = feeEntries.filter((e) => e.item.dueDate < date);
+  const dueSoonEntries = feeEntries.filter((e) => e.item.dueDate >= date);
+  const overduePaise = overdueEntries.reduce((sum, e) => sum + e.amountPaise, 0);
 
   const squadsByTournament = new Map<string, { ids: string[]; names: string[] }>();
   for (const ts of tournamentSquadsRes.results ?? []) {
@@ -286,8 +288,8 @@ export async function getAdminDashboard(db: D1Database, date: string = todayIST(
       (t) => t.status === 'missed' || (t.status === 'unconfirmed' && t.date >= date),
     ),
     feeFollowUps: {
-      overdue: overdueFees.map(({ amountPaise: _, ...rest }) => rest),
-      dueSoon: dueSoonFees.map(({ amountPaise: _, ...rest }) => rest),
+      overdue: overdueEntries.map((e) => e.item),
+      dueSoon: dueSoonEntries.map((e) => e.item),
       overdueAmount: paiseToRupees(overduePaise),
     },
     unsignedForms: (formsRes.results ?? []).map((f) => ({

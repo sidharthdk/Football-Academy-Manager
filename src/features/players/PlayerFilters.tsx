@@ -29,9 +29,9 @@ export function PlayerFilters({
   squads,
   batches,
   totalCount,
-  filteredCount,
   showingFrom,
   showingTo,
+  isLoading,
 }: {
   filters: PlayerFilterState;
   onChange: (patch: Partial<PlayerFilterState>) => void;
@@ -39,9 +39,9 @@ export function PlayerFilters({
   squads: Squad[];
   batches: Batch[];
   totalCount: number;
-  filteredCount: number;
   showingFrom: number;
   showingTo: number;
+  isLoading?: boolean;
 }) {
   const hasFilters =
     filters.q.trim() !== '' ||
@@ -67,8 +67,8 @@ export function PlayerFilters({
     <div className="space-y-3 border-b border-line-subtle p-4 sm:px-5">
       <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center">
         <SearchInput
-          label="Search players, guardians, phone or squad"
-          placeholder="Search name, guardian, phone…"
+          label="Search players, code, guardians, phone or squad"
+          placeholder="Search name, code, guardian, phone…"
           value={filters.q}
           onValueChange={(q) => onChange({ q })}
           className="flex-1 lg:max-w-sm"
@@ -116,11 +116,15 @@ export function PlayerFilters({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-meta text-ink-secondary">
         <p className="tabular">
-          {filteredCount === 0
-            ? `0 of ${formatNumber(totalCount)} players`
-            : `Showing ${formatNumber(showingFrom)}–${formatNumber(showingTo)} of ${formatNumber(filteredCount)} ${
-                filteredCount === totalCount ? 'players' : `matching players (${formatNumber(totalCount)} total)`
-              }`}
+          {isLoading
+            ? 'Loading players…'
+            : totalCount === 0
+              ? hasFilters
+                ? '0 matching players'
+                : '0 players'
+              : `Showing ${formatNumber(showingFrom)}–${formatNumber(showingTo)} of ${formatNumber(totalCount)} ${
+                  hasFilters ? 'matching players' : 'players'
+                }`}
         </p>
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={onClear}>
