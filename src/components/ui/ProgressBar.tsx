@@ -23,12 +23,12 @@ export function ProgressBar({
       aria-valuemax={max}
       aria-valuenow={value}
       aria-valuetext={`${value} of ${max}`}
-      className={cn('h-1.5 w-full overflow-hidden rounded-pill bg-fill', className)}
+      className={cn('h-1.5 w-full overflow-hidden rounded-pill bg-brand-sky/25', className)}
     >
       <div
         className={cn(
           'h-full origin-left rounded-pill transition-[width] duration-300 ease-[var(--ease-standard)]',
-          tone === 'success' ? 'bg-success' : 'bg-accent',
+          tone === 'success' ? 'bg-success' : 'bg-brand-blue',
         )}
         style={{ width: `${pct}%` }}
       />

@@ -114,19 +114,19 @@ export function AdminDashboard() {
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-surface border border-line-subtle bg-line-subtle sm:grid-cols-2 lg:grid-cols-4">
           <Link
             to="/players?status=active"
-            className="group block bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
+            className="group block border-t-2 border-t-brand-blue bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
           >
             <p className="text-label text-ink-secondary">Active players</p>
-            <p className="tabular mt-1.5 text-figure text-ink">{formatNumber(totals.activePlayers)}</p>
+            <p className="font-display tabular mt-1.5 text-figure text-ink">{formatNumber(totals.activePlayers)}</p>
             <p className="mt-1 text-meta text-ink-secondary">{pluralise(totals.trialPlayers, 'player')} on trial</p>
           </Link>
 
           <Link
             to="/attendance"
-            className="group block bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
+            className="group block border-t-2 border-t-brand-sky bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
           >
             <p className="text-label text-ink-secondary">Attendance completion</p>
-            <p className="tabular mt-1.5 text-figure text-ink">
+            <p className="font-display tabular mt-1.5 text-figure text-ink">
               {totals.sessionsAttendanceComplete} of {runningSessions}
             </p>
             <p className="mt-1 text-meta text-ink-secondary">
@@ -138,10 +138,10 @@ export function AdminDashboard() {
 
           <Link
             to="/attendance"
-            className="group block bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
+            className="group block border-t-2 border-t-brand-blue bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
           >
             <p className="text-label text-ink-secondary">Players present</p>
-            <p className="tabular mt-1.5 text-figure text-ink">
+            <p className="font-display tabular mt-1.5 text-figure text-ink">
               {formatNumber(totals.playersPresent)}
               <span className="text-body font-normal text-ink-secondary"> / {formatNumber(totals.playersExpected)}</span>
             </p>
@@ -150,10 +150,10 @@ export function AdminDashboard() {
 
           <a
             href="#attention-queues"
-            className="group block bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
+            className="group block border-t-2 border-t-brand-amber bg-surface p-4 transition-colors duration-150 hover:bg-surface-muted sm:p-5"
           >
             <p className="text-label text-ink-secondary">Needs follow-up</p>
-            <p className="tabular mt-1.5 text-figure text-ink">{formatNumber(attentionCount)}</p>
+            <p className="font-display tabular mt-1.5 text-figure text-ink">{formatNumber(attentionCount)}</p>
             <p className="mt-1 text-meta text-ink-secondary">
               {enquiries.overdue.length} enquiries · {trialsNeedingAction.length} trials · {feeFollowUps.overdue.length} fees
             </p>

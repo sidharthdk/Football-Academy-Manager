@@ -93,7 +93,15 @@ export function relativeTime(iso: string, now: Date = new Date()): string {
 }
 
 const inr = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+const inrExact = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'INR',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
+});
 export const formatINR = (amount: number) => inr.format(amount);
+export const formatPaiseINR = (paise: number) => inrExact.format(paise / 100);
+export const rupeesToPaise = (rupees: number) => Math.round(rupees * 100);
 
 const num = new Intl.NumberFormat(LOCALE);
 export const formatNumber = (n: number) => num.format(n);

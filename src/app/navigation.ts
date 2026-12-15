@@ -70,13 +70,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/enquiries',
     icon: UserPlus,
     roles: ['admin'],
-    implemented: false,
+    implemented: true,
     summary: 'Lead pipeline, callback tracking and trial session scheduling.',
-    plannedFeatures: [
-      'Capture walk-in, website, Instagram and referral enquiries with follow-up dates.',
-      'Confirm, reschedule or mark trial session attendance.',
-      'Convert completed trials directly into player registrations.',
-    ],
   },
   {
     key: 'fees',
@@ -84,13 +79,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/fees',
     icon: IndianRupee,
     roles: ['admin'],
-    implemented: false,
-    summary: 'Monthly and quarterly fee plans, invoices and payment reminders.',
-    plannedFeatures: [
-      'Track paid, due and overdue fee schedules per player in INR.',
-      'Log UPI, card and cash receipts with instant guardian confirmation.',
-      'Batch-send payment reminders for overdue accounts.',
-    ],
+    implemented: true,
+    summary: 'Monthly and quarterly fee charges, payments and follow-ups.',
   },
   {
     key: 'development',
@@ -98,13 +88,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/development',
     icon: TrendingUp,
     roles: ['admin', 'coach'],
-    implemented: false,
+    implemented: true,
     summary: 'Coach evaluations, fitness benchmarks and term progress reports.',
-    plannedFeatures: [
-      'Structured technical, tactical, physical and attitude assessments per squad.',
-      'Term-by-term player feedback shared with parents.',
-      'Individual training notes visible to assigned coaches.',
-    ],
   },
   {
     key: 'forms',
@@ -112,13 +97,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/forms',
     icon: FileSignature,
     roles: ['admin'],
-    implemented: false,
+    implemented: true,
     summary: 'Digital registration packets, medical waivers and photo consents.',
-    plannedFeatures: [
-      'Send guardian-facing consent and registration links via WhatsApp or email.',
-      'Track signed vs pending documents before a player starts training.',
-      'Store emergency medical details alongside player profiles.',
-    ],
   },
   {
     key: 'communications',
@@ -126,13 +106,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/communications',
     icon: MessageSquare,
     roles: ['admin', 'coach'],
-    implemented: false,
+    implemented: true,
     summary: 'Squad announcements, weather alerts and guardian messaging.',
-    plannedFeatures: [
-      'Broadcast ground closures or schedule changes to affected batches.',
-      'Send individual reminders to parents from the academy desk.',
-      'Keep a log of sent notices by squad and date.',
-    ],
   },
   {
     key: 'tournaments',
@@ -140,13 +115,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     path: '/tournaments',
     icon: Trophy,
     roles: ['admin', 'coach'],
-    implemented: false,
+    implemented: true,
     summary: 'Matchday squads, fixture schedules and travel consents.',
-    plannedFeatures: [
-      'Select tournament matchday squads and track availability.',
-      'Manage venue schedules, reporting times and coach assignments.',
-      'Verify travel consent forms before departure.',
-    ],
   },
   {
     key: 'settings',

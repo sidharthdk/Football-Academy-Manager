@@ -1,4 +1,17 @@
-import type { AttendanceStatus, EnquiryStatus, PlayerStatus, RegistrationStatus, SessionStatus, TrialStatus, FormType } from '@/types/domain';
+import type {
+  AttendanceStatus,
+  ConsentStatus,
+  EnquiryStatus,
+  FeeChargeStatus,
+  FormType,
+  ParticipantAvailability,
+  PaymentMethod,
+  PlayerStatus,
+  RegistrationStatus,
+  SessionStatus,
+  TournamentMatchStatus,
+  TrialStatus,
+} from '@/types/domain';
 import type { Tone } from '@/components/ui/Badge';
 
 /** Single place that maps domain statuses to user-facing labels and tones. */
@@ -52,4 +65,39 @@ export const formTypeLabel: Record<FormType, string> = {
   'medical-consent': 'Medical consent',
   'photo-consent': 'Photo consent',
   'travel-consent': 'Travel consent',
+};
+
+export const feeChargeStatusMeta: Record<FeeChargeStatus, { label: string; tone: Tone }> = {
+  unpaid: { label: 'Unpaid', tone: 'error' },
+  partial: { label: 'Partial', tone: 'warning' },
+  paid: { label: 'Paid', tone: 'success' },
+  waived: { label: 'Waived', tone: 'neutral' },
+};
+
+export const paymentMethodLabel: Record<PaymentMethod, string> = {
+  upi: 'UPI',
+  cash: 'Cash',
+  card: 'Card',
+  bank_transfer: 'Bank transfer',
+};
+
+export const consentStatusMeta: Record<ConsentStatus, { label: string; tone: Tone }> = {
+  pending: { label: 'Awaiting signature', tone: 'warning' },
+  granted: { label: 'Granted', tone: 'success' },
+  declined: { label: 'Declined', tone: 'error' },
+  withdrawn: { label: 'Withdrawn', tone: 'neutral' },
+  expired: { label: 'Expired', tone: 'neutral' },
+};
+
+export const tournamentMatchStatusMeta: Record<TournamentMatchStatus, { label: string; tone: Tone }> = {
+  scheduled: { label: 'Scheduled', tone: 'accent' },
+  completed: { label: 'Completed', tone: 'success' },
+  postponed: { label: 'Postponed', tone: 'warning' },
+  cancelled: { label: 'Cancelled', tone: 'error' },
+};
+
+export const participantAvailabilityMeta: Record<ParticipantAvailability, { label: string; tone: Tone }> = {
+  invited: { label: 'Invited', tone: 'neutral' },
+  confirmed: { label: 'Confirmed', tone: 'success' },
+  declined: { label: 'Declined', tone: 'error' },
 };

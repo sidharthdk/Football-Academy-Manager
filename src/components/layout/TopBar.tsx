@@ -4,6 +4,7 @@ import { findNavItem } from '@/app/navigation';
 import { useSession } from '@/app/session';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
+import { ClubRibbon } from '@/components/ui/BrandMark';
 import { IconButton } from '@/components/ui/Button';
 import {
   Menu,
@@ -23,8 +24,9 @@ export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
   const sectionLabel = pathname.startsWith('/players/') ? 'Player profile' : (currentNav?.label ?? 'Football Academy');
 
   return (
-    <header className="sticky top-0 z-[var(--z-sticky)] h-[var(--spacing-topbar)] border-b border-line-subtle bg-surface">
-      <div className="mx-auto flex h-full max-w-[var(--container-content)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-[var(--z-sticky)] border-b border-line-subtle bg-surface">
+      <ClubRibbon />
+      <div className="mx-auto flex h-[var(--spacing-topbar)] max-w-[var(--container-content)] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
           <IconButton
             label="Open navigation menu"
@@ -35,7 +37,7 @@ export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
           <span className="truncate text-table font-medium text-ink">{sectionLabel}</span>
           {authMode === 'dev-local' && (
             <span className="hidden sm:inline-flex">
-              <Badge tone="accent" dot={false}>
+              <Badge tone="gold" dot={false}>
                 Local dev
               </Badge>
             </span>

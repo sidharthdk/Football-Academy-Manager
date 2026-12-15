@@ -190,11 +190,15 @@ export interface Enquiry {
   childName: string;
   guardianName: string;
   phone: string;
+  email?: string;
   ageGroup: AgeGroup;
   source: EnquirySource;
   receivedAt: ISODateTime;
   followUpDue: ISODate;
   status: EnquiryStatus;
+  notes?: string;
+  assignedUserId?: ID;
+  convertedStudentId?: ID;
 }
 
 export type TrialStatus = 'confirmed' | 'unconfirmed' | 'attended' | 'missed';
@@ -203,12 +207,16 @@ export interface TrialBooking {
   id: ID;
   enquiryId: ID;
   childName: string;
+  guardianName?: string;
   guardianPhone: string;
   ageGroup: AgeGroup;
   date: ISODate;
   time: string;
   locationId: ID;
+  squadId?: ID;
+  squadName?: string;
   status: TrialStatus;
+  coachFeedback?: string;
 }
 
 export interface FeeFollowUp {
@@ -220,7 +228,166 @@ export interface FeeFollowUp {
   lastReminderAt?: ISODate;
 }
 
+export type FeeChargeStatus = 'unpaid' | 'partial' | 'paid' | 'waived';
+export type PaymentMethod = 'upi' | 'cash' | 'card' | 'bank_transfer';
+export type FollowupChannel = 'phone' | 'whatsapp' | 'email' | 'in-person';
+
+export interface FeeCategory {
+  id: ID;
+  name: string;
+  billingCycle: 'monthly' | 'quarterly' | 'one-time';
+  defaultAmountPaise: number;
+}
+
+export interface FeeChargeRecord {
+  id: ID;
+  studentId: ID;
+  academyCode: string;
+  playerName: string;
+  squadId: ID;
+  squadName: string;
+  guardianName: string;
+  guardianPhone: string;
+  categoryId: ID;
+  categoryName: string;
+  periodLabel: string;
+  amountPaise: number;
+  discountPaise: number;
+  paidPaise: number;
+  balancePaise: number;
+  dueDate: ISODate;
+  status: FeeChargeStatus;
+  notes?: string;
+  lastReminderAt?: ISODateTime;
+}
+
+export interface FeePaymentRecord {
+  id: ID;
+  idempotencyKey?: string;
+  feeChargeId: ID;
+  studentId: ID;
+  amountPaise: number;
+  paymentDate: ISODate;
+  paymentMethod: PaymentMethod;
+  referenceCode?: string;
+  notes?: string;
+  recordedByName: string;
+  voidedAt?: ISODateTime;
+  voidReason?: string;
+  createdAt: ISODateTime;
+}
+
+export interface FeeFollowupLog {
+  id: ID;
+  feeChargeId: ID;
+  channel: FollowupChannel;
+  outcome: string;
+  remindedAt: ISODateTime;
+  nextFollowupDate?: ISODate;
+  loggedByName: string;
+}
+
 export type FormType = 'registration' | 'medical-consent' | 'photo-consent' | 'travel-consent';
+export type ConsentStatus = 'pending' | 'granted' | 'declined' | 'withdrawn' | 'expired';
+
+export interface ConsentChoiceDefinition {
+  key: string;
+  label: string;
+  required: boolean;
+}
+
+export interface ConsentTemplate {
+  id: ID;
+  formType: FormType;
+  purpose: string;
+  version: string;
+  title: string;
+  bodyText: string;
+  choicesSchema: ConsentChoiceDefinition[];
+}
+
+export interface ConsentRecord {
+  id: ID;
+  studentId: ID;
+  academyCode: string;
+  playerName: string;
+  squadName: string;
+  guardianId?: ID;
+  guardianName: string;
+  guardianPhone: string;
+  templateId: ID;
+  templateTitle: string;
+  formType: FormType;
+  purpose: string;
+  formVersion: string;
+  sentOn: ISODate;
+  expiresAt: ISODateTime;
+  status: ConsentStatus;
+  explicitChoices?: Record<string, boolean>;
+  guardianRelation?: Guardian['relation'];
+  signerName?: string;
+  signedAt?: ISODateTime;
+  withdrawnAt?: ISODateTime;
+  withdrawalReason?: string;
+}
+
+export interface ConsentEvent {
+  id: ID;
+  eventType: 'sent' | 'viewed' | 'granted' | 'declined' | 'withdrawn' | 'expired';
+  actorType: 'guardian' | 'staff' | 'system';
+  actorId?: ID;
+  choicesSnapshot?: Record<string, boolean>;
+  reason?: string;
+  ipAddress?: string;
+  createdAt: ISODateTime;
+}
+
+export interface PlayerAssessment {
+  id: ID;
+  studentId: ID;
+  academyCode: string;
+  playerName: string;
+  squadId: ID;
+  squadName: string;
+  coachId: ID;
+  coachName: string;
+  termLabel: string;
+  assessedOn: ISODate;
+  technicalScore: number | null;
+  tacticalScore: number | null;
+  physicalScore: number | null;
+  attitudeScore: number | null;
+  strengths?: string;
+  areasToImprove?: string;
+  sharedWithGuardianAt?: ISODateTime;
+}
+
+export type MessageChannel = 'whatsapp' | 'sms' | 'email';
+
+export interface MessageTemplate {
+  id: ID;
+  code: string;
+  title: string;
+  channel: MessageChannel;
+  bodyTemplate: string;
+  allowedRoles: 'admin' | 'both';
+}
+
+export interface MessageLog {
+  id: ID;
+  templateId?: ID;
+  studentId?: ID;
+  playerName?: string;
+  guardianName?: string;
+  squadId?: ID;
+  squadName?: string;
+  channel: MessageChannel;
+  recipient: string;
+  renderedBody: string;
+  deliveryStatus: 'queued' | 'sent' | 'failed' | 'manual-link';
+  sentByName: string;
+  sentAt: ISODateTime;
+}
 
 export interface FormRequest {
   id: ID;
@@ -230,14 +397,55 @@ export interface FormRequest {
   signed: boolean;
 }
 
+export type TournamentMatchStatus = 'scheduled' | 'completed' | 'postponed' | 'cancelled';
+export type ParticipantAvailability = 'invited' | 'confirmed' | 'declined';
+
 export interface Tournament {
   id: ID;
   name: string;
   startDate: ISODate;
   endDate: ISODate;
   venue: string;
+  venueAddress?: string;
+  venueMapUrl?: string;
+  defaultReportingTime?: string;
+  kitRequirements?: string;
+  organizerName?: string;
+  organizerPhone?: string;
+  coordinatorUserId?: ID;
+  coordinatorName?: string;
+  emergencyContactPhone?: string;
   squadIds: ID[];
   entryStatus: 'confirmed' | 'pending-confirmation' | 'registration-open';
+  notes?: string;
+}
+
+export interface TournamentMatch {
+  id: ID;
+  tournamentId: ID;
+  squadId: ID;
+  squadName: string;
+  matchDate: ISODate;
+  reportingTime: string;
+  kickoffTime: string;
+  opponentName: string;
+  pitchName?: string;
+  matchFormat?: string;
+  status: TournamentMatchStatus;
+  resultSummary?: string;
+  notes?: string;
+}
+
+export interface TournamentParticipant {
+  studentId: ID;
+  academyCode: string;
+  playerName: string;
+  squadId: ID;
+  squadName: string;
+  availability: ParticipantAvailability;
+  kitConfirmed: boolean;
+  travelConsentId?: ID;
+  travelConsentStatus?: ConsentStatus;
 }
 
 export type ActivityKind = 'attendance' | 'player' | 'enquiry' | 'fee' | 'form' | 'session';

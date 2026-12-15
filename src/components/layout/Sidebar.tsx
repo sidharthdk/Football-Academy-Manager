@@ -4,22 +4,15 @@ import * as RadixDialog from '@radix-ui/react-dialog';
 import { cn } from '@/lib/cn';
 import { visibleNavItems } from '@/app/navigation';
 import { useSession } from '@/app/session';
+import { AcademyCrest } from '@/components/ui/BrandMark';
 import type { Role } from '@/types/domain';
 
 function SidebarBrand() {
   return (
     <div className="flex h-[var(--spacing-topbar)] shrink-0 items-center gap-2.5 border-b border-line-subtle px-4">
-      <div
-        className="flex size-8 shrink-0 items-center justify-center rounded-control bg-ink text-white"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5l3.5 2.5-1.3 4.2H9.8L8.5 10z" fill="currentColor" stroke="none" />
-        </svg>
-      </div>
+      <AcademyCrest size="sm" />
       <div className="min-w-0" translate="no">
-        <p className="truncate text-table font-semibold text-ink">Football Academy</p>
+        <p className="font-display truncate text-table font-semibold tracking-tight text-ink">Football Academy</p>
         <p className="truncate text-meta text-ink-secondary">Chennai Operations</p>
       </div>
     </div>
@@ -41,9 +34,9 @@ function NavList({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                 onClick={onNavigate}
                 className={({ isActive }) =>
                   cn(
-                    'flex min-h-9 items-center justify-between gap-2.5 rounded-control px-2.5 py-2 text-table transition-[background-color,color] duration-150',
+                    'relative flex min-h-9 items-center justify-between gap-2.5 rounded-control px-2.5 py-2 text-table transition-[background-color,color] duration-150',
                     isActive
-                      ? 'bg-accent-subtle font-medium text-accent-ink'
+                      ? 'bg-accent-subtle font-medium text-accent-ink before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand-amber'
                       : item.implemented
                         ? 'text-ink-secondary hover:bg-fill hover:text-ink'
                         : 'text-ink-secondary/80 hover:bg-fill hover:text-ink',
@@ -54,7 +47,7 @@ function NavList({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
                   <>
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
-                        className={cn('size-4 shrink-0', isActive ? 'text-accent-ink' : 'text-ink-tertiary')}
+                        className={cn('size-4 shrink-0', isActive ? 'text-brand-blue' : 'text-ink-tertiary')}
                         aria-hidden="true"
                       />
                       <span className="truncate">{item.label}</span>
@@ -76,7 +69,7 @@ function NavList({ role, onNavigate }: { role: Role; onNavigate?: () => void }) 
 function SidebarFooter({ role }: { role: Role }) {
   const { authMode } = useSession();
   return (
-    <div className="border-t border-line-subtle px-4 py-3">
+    <div className="border-t border-line-subtle bg-surface-muted px-4 py-3">
       <p className="text-meta text-ink-secondary">
         {role === 'admin' ? 'Admin access · All squads' : 'Coach access · Assigned squads'}
       </p>
@@ -120,17 +113,9 @@ export function MobileNavDrawer({
           </RadixDialog.Description>
           <div className="flex h-[var(--spacing-topbar)] shrink-0 items-center justify-between border-b border-line-subtle pr-2">
             <div className="flex min-w-0 items-center gap-2.5 pl-4" translate="no">
-              <div
-                className="flex size-8 shrink-0 items-center justify-center rounded-control bg-ink text-white"
-                aria-hidden="true"
-              >
-                <svg viewBox="0 0 24 24" className="size-4.5" fill="none" stroke="currentColor" strokeWidth="1.9">
-                  <circle cx="12" cy="12" r="8.5" />
-                  <path d="M12 7.5l3.5 2.5-1.3 4.2H9.8L8.5 10z" fill="currentColor" stroke="none" />
-                </svg>
-              </div>
+              <AcademyCrest size="sm" />
               <div className="min-w-0">
-                <p className="truncate text-table font-semibold text-ink">Football Academy</p>
+                <p className="font-display truncate text-table font-semibold tracking-tight text-ink">Football Academy</p>
                 <p className="truncate text-meta text-ink-secondary">Chennai Operations</p>
               </div>
             </div>

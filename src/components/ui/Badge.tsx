@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-export type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'error';
+export type Tone = 'neutral' | 'accent' | 'gold' | 'success' | 'warning' | 'error';
 
 const tones: Record<Tone, { badge: string; dot: string }> = {
   neutral: { badge: 'bg-fill text-ink-secondary', dot: 'bg-ink-tertiary' },
-  accent: { badge: 'bg-accent-subtle text-accent-ink', dot: 'bg-accent' },
+  accent: { badge: 'bg-accent-subtle text-accent-ink ring-1 ring-inset ring-brand-sky/60', dot: 'bg-brand-blue' },
+  gold: { badge: 'bg-gold-subtle text-gold-ink ring-1 ring-inset ring-brand-gold/70', dot: 'bg-brand-amber' },
   success: { badge: 'bg-success-subtle text-success-ink', dot: 'bg-success' },
   warning: { badge: 'bg-warning-subtle text-warning-ink', dot: 'bg-warning' },
   error: { badge: 'bg-error-subtle text-error-ink', dot: 'bg-error' },

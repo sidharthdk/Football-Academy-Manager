@@ -4,14 +4,20 @@ import type { AppEnv } from './env.js';
 import { AppError, errorResponse } from './lib/errors.js';
 import { createRequireAuth, type VerifyClerkTokenFn } from './middleware/clerkAuth.js';
 import { securityHeaders, verifyOriginOnMutation } from './middleware/security.js';
+import { assessmentsRoutes } from './routes/assessments.js';
 import { auditRoutes } from './routes/audit.js';
 import { authRoutes } from './routes/auth.js';
+import { communicationsRoutes } from './routes/communications.js';
+import { consentsRoutes, publicConsentsRoutes } from './routes/consents.js';
 import { dashboardRoutes } from './routes/dashboard.js';
+import { enquiriesRoutes, trialsRoutes } from './routes/enquiries.js';
+import { feesRoutes } from './routes/fees.js';
 import { guardiansRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
 import { sessionsRoutes } from './routes/sessions.js';
 import { batchesRoutes, locationsRoutes, referenceRoutes, squadsRoutes } from './routes/structure.js';
 import { studentsRoutes } from './routes/students.js';
+import { tournamentsRoutes } from './routes/tournaments.js';
 import { createUsersRoutes } from './routes/users.js';
 import { createWebhookRoutes, type VerifyWebhookFn } from './routes/webhooks.js';
 import { createClerkAdminClient, type ClerkAdminClient } from './services/clerkAdmin.js';
@@ -40,6 +46,8 @@ export function createApp(deps: AppDependencies = {}) {
 
   app.route('/api/v1', healthRoutes);
   app.route('/api/v1/webhooks', createWebhookRoutes(deps.verifyClerkWebhook));
+  // Unauthenticated public guardian consent endpoints (token-gated via SHA-256 hash)
+  app.route('/api/v1/public/consents', publicConsentsRoutes);
 
   const requireAuth = createRequireAuth(deps.verifyClerkToken);
   for (const pattern of [
@@ -61,6 +69,20 @@ export function createApp(deps: AppDependencies = {}) {
     '/api/v1/sessions',
     '/api/v1/sessions/*',
     '/api/v1/dashboard/*',
+    '/api/v1/enquiries',
+    '/api/v1/enquiries/*',
+    '/api/v1/trials',
+    '/api/v1/trials/*',
+    '/api/v1/fees',
+    '/api/v1/fees/*',
+    '/api/v1/consents',
+    '/api/v1/consents/*',
+    '/api/v1/assessments',
+    '/api/v1/assessments/*',
+    '/api/v1/communications',
+    '/api/v1/communications/*',
+    '/api/v1/tournaments',
+    '/api/v1/tournaments/*',
   ]) {
     app.use(pattern, requireAuth);
   }
@@ -79,6 +101,13 @@ export function createApp(deps: AppDependencies = {}) {
   app.route('/api/v1/guardians', guardiansRoutes);
   app.route('/api/v1/sessions', sessionsRoutes);
   app.route('/api/v1/dashboard', dashboardRoutes);
+  app.route('/api/v1/enquiries', enquiriesRoutes);
+  app.route('/api/v1/trials', trialsRoutes);
+  app.route('/api/v1/fees', feesRoutes);
+  app.route('/api/v1/consents', consentsRoutes);
+  app.route('/api/v1/assessments', assessmentsRoutes);
+  app.route('/api/v1/communications', communicationsRoutes);
+  app.route('/api/v1/tournaments', tournamentsRoutes);
 
   app.notFound(() => {
     throw new AppError(404, 'NOT_FOUND', 'Endpoint not found.');

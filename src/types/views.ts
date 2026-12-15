@@ -3,16 +3,27 @@ import type {
   AgeGroup,
   AttendanceStatus,
   Batch,
+  ConsentChoiceDefinition,
+  ConsentRecord,
+  ConsentStatus,
   Enquiry,
   EnrollmentHistoryItem,
+  FeeChargeRecord,
   FeeFollowUp,
+  FeeFollowupLog,
+  FeePaymentRecord,
   FormRequest,
+  FormType,
   LinkedGuardian,
   Location,
+  MessageLog,
   Player,
+  PlayerAssessment,
   Squad,
   StaffMember,
   Tournament,
+  TournamentMatch,
+  TournamentParticipant,
   TrainingSession,
   TrialBooking,
 } from './domain';
@@ -145,4 +156,70 @@ export interface CoachDashboardData {
 
 export interface NewPlayerResult {
   player: PlayerListItem;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface FeeChargesListResult extends PaginatedResult<FeeChargeRecord> {
+  summary: {
+    outstandingPaise: number;
+    overduePaise: number;
+    collectedMonthPaise: number;
+  };
+}
+
+export interface FeeChargeDetailResult {
+  charge: FeeChargeRecord;
+  payments: FeePaymentRecord[];
+  followups: FeeFollowupLog[];
+}
+
+export interface PublicConsentPayload {
+  academyName: string;
+  playerFirstName: string;
+  squadName: string;
+  formType: FormType;
+  purpose: string;
+  formVersion: string;
+  title: string;
+  consentTextSnapshot: string;
+  choicesSchema: ConsentChoiceDefinition[];
+  status: ConsentStatus;
+  expiresAt: string;
+  signedAt?: string;
+  signerName?: string;
+}
+
+export interface SendCommunicationResult {
+  sentCount: number;
+  summary: string;
+  launchLinks: Array<{
+    recipientName: string;
+    recipient: string;
+    playerName: string;
+    url: string;
+  }>;
+}
+
+export type AssessmentsListResult = PaginatedResult<PlayerAssessment>;
+export type ConsentsListResult = PaginatedResult<ConsentRecord>;
+export type MessageLogsListResult = PaginatedResult<MessageLog>;
+
+export interface TournamentDetailResult {
+  tournament: TournamentItem;
+  squads: Array<{
+    squadId: string;
+    squadName: string;
+    matchdayCoachId?: string;
+    coachName?: string;
+    reportingTime?: string;
+    kitOverride?: string;
+  }>;
+  matches: TournamentMatch[];
+  participants: TournamentParticipant[];
 }

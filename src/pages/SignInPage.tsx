@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { SignIn } from '@clerk/clerk-react';
-import { ArrowRight, LogOut, ShieldAlert } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, LogOut, ShieldAlert, TrendingUp, Trophy } from 'lucide-react';
+import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
+import { ClubRibbon, ClubShieldCrest, PitchBlueprintSvg } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Layout';
 import { EmptyState, ErrorState, LoadingRegion, Skeleton } from '@/components/ui/States';
@@ -28,18 +30,98 @@ const DEV_ACCOUNTS = [
   },
 ] as const;
 
+const SHOWCASE_HIGHLIGHTS = [
+  {
+    title: 'Squads & pitch registers',
+    description: 'Fast attendance marking across U8 to U18 batches and training grounds.',
+    icon: ClipboardCheck,
+  },
+  {
+    title: 'Player development',
+    description: 'Term evaluations covering technical, tactical, physical and attitude pillars.',
+    icon: TrendingUp,
+  },
+  {
+    title: 'Tournaments & consents',
+    description: 'Match schedules, kit checklists and verified parent approvals.',
+    icon: Trophy,
+  },
+] as const;
+
+function MatchdayShowcasePanel() {
+  return (
+    <aside
+      aria-label="Academy highlights"
+      style={{ backgroundImage: 'linear-gradient(155deg, #3A97CF 0%, #2478AB 48%, #154C70 100%)' }}
+      className="relative flex flex-col justify-between overflow-hidden px-5 pt-7 pb-6 text-white sm:px-8 sm:pt-9 sm:pb-7 lg:col-span-6 lg:px-10 lg:py-12 xl:col-span-5"
+    >
+      <PitchBlueprintSvg className="pointer-events-none absolute inset-0 size-full" />
+
+      {/* Subtle diagonal kit-collar trim along bottom-right corner */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-10 -bottom-6 flex h-24 w-48 -rotate-12 flex-col justify-end gap-1 opacity-85"
+      >
+        <span className="h-1.5 w-full bg-brand-sky" />
+        <span className="h-1.5 w-full bg-brand-gold" />
+        <span className="h-2 w-full bg-brand-amber" />
+      </div>
+
+      <div className="relative z-10 flex items-center gap-3.5">
+        <ClubShieldCrest size="lg" />
+        <span className="inline-flex items-center rounded-pill bg-white/15 px-3 py-1 text-meta font-medium text-white ring-1 ring-brand-sky/45">
+          Chennai Operations · Staff Portal
+        </span>
+      </div>
+
+      <div className="relative z-10 mt-6 lg:my-auto lg:py-10">
+        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-white sm:text-[2rem] xl:text-[2.25rem]">
+          Football Academy Manager
+        </h1>
+        <div className="mt-3 h-1 w-14 rounded-pill bg-brand-amber" aria-hidden="true" />
+        <p className="mt-3.5 max-w-md text-table leading-relaxed text-white/90 sm:text-body">
+          Daily training registers, squad progression, guardian consents and matchday readiness for Chennai academy
+          staff.
+        </p>
+
+        <div className="mt-8 hidden gap-3 lg:grid">
+          {SHOWCASE_HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-3.5 rounded-control border border-white/15 bg-ink/20 px-4 py-3"
+              >
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-amber/20 text-brand-gold ring-1 ring-brand-gold/40">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-label font-semibold text-white">{item.title}</p>
+                  <p className="mt-0.5 text-meta text-white/80">{item.description}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="relative z-10 hidden items-center justify-between border-t border-white/15 pt-5 text-meta text-white/80 lg:flex">
+        <span>Admin &amp; Coach Portal</span>
+        <div className="flex items-center gap-2" aria-hidden="true">
+          <span className="size-2.5 rounded-full bg-brand-blue ring-1 ring-white/40" />
+          <span className="size-2.5 rounded-full bg-brand-sky ring-1 ring-white/40" />
+          <span className="size-2.5 rounded-full bg-brand-gold ring-1 ring-white/40" />
+          <span className="size-2.5 rounded-full bg-brand-amber ring-1 ring-white/40" />
+        </div>
+      </div>
+    </aside>
+  );
+}
+
 function AcademyAuthHeader() {
   return (
     <div className="mb-6 flex flex-col items-center text-center">
-      <div
-        className="mb-3 flex size-11 items-center justify-center rounded-surface bg-ink text-white"
-        aria-hidden="true"
-      >
-        <svg viewBox="0 0 24 24" className="size-5.5" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5l3.5 2.5-1.3 4.2H9.8L8.5 10z" fill="currentColor" stroke="none" />
-        </svg>
-      </div>
+      <ClubShieldCrest size="lg" className="mb-3" />
       <h1 className="text-title text-ink">Football Academy Manager</h1>
       <p className="mt-1 text-table text-ink-secondary">Chennai Operations · Staff Portal</p>
     </div>
@@ -72,89 +154,103 @@ export function SignInPage({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col justify-center bg-canvas px-4 py-10 text-ink">
-      <main className="mx-auto w-full max-w-md">
-        <AcademyAuthHeader />
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink lg:grid lg:grid-cols-12">
+      <ClubRibbon className="fixed inset-x-0 top-0 z-[var(--z-sticky)]" />
 
-        {mode === 'clerk' ? (
-          <div className="flex justify-center">
-            <SignIn
-              routing="hash"
-              appearance={{
-                variables: {
-                  colorPrimary: '#0071E3',
-                  colorText: '#1D1D1F',
-                  colorTextSecondary: '#6E6E73',
-                  colorBackground: '#FFFFFF',
-                  colorInputBackground: '#FFFFFF',
-                  colorInputText: '#1D1D1F',
-                  borderRadius: '10px',
-                  fontFamily:
-                    '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", sans-serif',
-                },
-                elements: {
-                  rootBox: 'w-full flex justify-center',
-                  card: 'shadow-none border border-[#E8E8ED] rounded-[12px] w-full',
-                },
-              }}
-            />
-          </div>
-        ) : (
-          <Panel bodyClassName="p-5 sm:p-6 space-y-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-heading text-ink">Sign in for local development</h2>
-                <p className="mt-1 text-meta text-ink-secondary">
-                  <code>VITE_CLERK_PUBLISHABLE_KEY</code> is not configured. Select a seeded D1 staff
-                  account to verify server-side authorization locally.
-                </p>
-              </div>
-              <Badge tone="accent" dot={false}>
-                Local dev
-              </Badge>
-            </div>
+      <MatchdayShowcasePanel />
 
-            <div className="space-y-2" role="group" aria-label="Seeded local staff accounts">
-              {DEV_ACCOUNTS.map((acct) => (
-                <button
-                  key={acct.clerkId}
-                  type="button"
-                  onClick={() => onDevSignIn?.(acct.clerkId)}
-                  className="flex w-full items-center justify-between gap-3 rounded-control border border-line-subtle bg-surface px-3.5 py-3 text-left transition-colors duration-150 hover:border-line hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-table font-medium text-ink">{acct.name}</span>
-                      <Badge tone={acct.roleLabel === 'Admin' ? 'accent' : 'neutral'} dot={false}>
-                        {acct.roleLabel}
-                      </Badge>
-                    </div>
-                    <p className="mt-0.5 truncate text-meta text-ink-secondary">{acct.subtitle}</p>
-                  </div>
-                  <ArrowRight className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={handleCustomSubmit} noValidate className="space-y-3 border-t border-line-subtle pt-4">
-              <TextField
-                label="Or sign in with another dev Clerk ID"
-                name="devClerkId"
-                value={customClerkId}
-                onChange={(e) => {
-                  setCustomClerkId(e.target.value);
-                  if (formError) setFormError(null);
+      <main className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-8 lg:col-span-6 lg:px-12 xl:col-span-7">
+        <div className="mx-auto w-full max-w-md">
+          {mode === 'clerk' ? (
+            <div className="flex justify-center">
+              <SignIn
+                routing="hash"
+                appearance={{
+                  variables: {
+                    colorPrimary: '#257AAD',
+                    colorText: '#13222E',
+                    colorTextSecondary: '#4E6373',
+                    colorBackground: '#FFFFFF',
+                    colorInputBackground: '#FFFFFF',
+                    colorInputText: '#13222E',
+                    borderRadius: '10px',
+                    fontFamily: '"Plus Jakarta Sans Variable", system-ui, sans-serif',
+                  },
+                  elements: {
+                    rootBox: 'w-full flex justify-center',
+                    card: 'shadow-float border border-[#DFECF5] rounded-[12px] w-full',
+                  },
                 }}
-                error={formError ?? undefined}
-                placeholder="e.g. dev_clerk_stf-09"
-                hint="Production builds require Clerk authentication and reject local dev tokens."
               />
-              <Button type="submit" variant="primary" className="w-full">
-                Continue to academy portal
-              </Button>
-            </form>
-          </Panel>
-        )}
+            </div>
+          ) : (
+            <Panel className="shadow-float" bodyClassName="p-5 sm:p-6 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-heading text-ink">Sign in for local development</h2>
+                  <p className="mt-1 text-meta text-ink-secondary">
+                    <code>VITE_CLERK_PUBLISHABLE_KEY</code> is not configured. Select a seeded D1 staff
+                    account to verify server-side authorization locally.
+                  </p>
+                </div>
+                <Badge tone="gold" dot={false}>
+                  Local dev
+                </Badge>
+              </div>
+
+              <div className="space-y-2" role="group" aria-label="Seeded local staff accounts">
+                {DEV_ACCOUNTS.map((acct) => (
+                  <button
+                    key={acct.clerkId}
+                    type="button"
+                    onClick={() => onDevSignIn?.(acct.clerkId)}
+                    className="flex w-full items-center justify-between gap-3 rounded-control border border-line-subtle bg-surface px-3.5 py-3 text-left transition-colors duration-150 hover:border-brand-sky hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar
+                        name={acct.name}
+                        size="sm"
+                        className={
+                          acct.roleLabel === 'Admin'
+                            ? 'bg-gold-subtle text-gold-ink ring-brand-gold/70'
+                            : undefined
+                        }
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-table font-medium text-ink">{acct.name}</span>
+                          <Badge tone={acct.roleLabel === 'Admin' ? 'gold' : 'accent'} dot={false}>
+                            {acct.roleLabel}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 truncate text-meta text-ink-secondary">{acct.subtitle}</p>
+                      </div>
+                    </div>
+                    <ArrowRight className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleCustomSubmit} noValidate className="space-y-3 border-t border-line-subtle pt-4">
+                <TextField
+                  label="Or sign in with another dev Clerk ID"
+                  name="devClerkId"
+                  value={customClerkId}
+                  onChange={(e) => {
+                    setCustomClerkId(e.target.value);
+                    if (formError) setFormError(null);
+                  }}
+                  error={formError ?? undefined}
+                  placeholder="e.g. dev_clerk_stf-09"
+                  hint="Production builds require Clerk authentication and reject local dev tokens."
+                />
+                <Button type="submit" variant="primary" className="w-full">
+                  Continue to academy portal
+                </Button>
+              </form>
+            </Panel>
+          )}
+        </div>
       </main>
     </div>
   );
@@ -163,6 +259,7 @@ export function SignInPage({
 export function SessionLoadingScreen() {
   return (
     <div className="flex min-h-dvh flex-col justify-center bg-canvas px-4 py-10 text-ink">
+      <ClubRibbon className="fixed inset-x-0 top-0 z-[var(--z-sticky)]" />
       <main className="mx-auto w-full max-w-md">
         <AcademyAuthHeader />
         <Panel bodyClassName="p-6 space-y-4">
@@ -192,6 +289,7 @@ export function SessionStatusScreen({
 }) {
   return (
     <div className="flex min-h-dvh flex-col justify-center bg-canvas px-4 py-10 text-ink">
+      <ClubRibbon className="fixed inset-x-0 top-0 z-[var(--z-sticky)]" />
       <main className="mx-auto w-full max-w-md">
         <AcademyAuthHeader />
         <Panel>

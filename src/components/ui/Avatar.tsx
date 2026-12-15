@@ -15,7 +15,7 @@ export function Avatar({ name, src, size = 'md', className }: { name: string; sr
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-fill font-medium text-ink-secondary ring-1 ring-line-subtle',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-subtle font-medium text-accent-ink ring-1 ring-brand-sky/60',
         sizes[size],
         className,
       )}
