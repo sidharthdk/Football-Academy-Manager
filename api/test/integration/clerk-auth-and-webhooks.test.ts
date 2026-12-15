@@ -217,4 +217,84 @@ describe('Clerk authentication, instant revocation & webhooks', () => {
       .get() as { status: string; is_active: number };
     expect(row).toEqual({ status: 'deactivated', is_active: 0 });
   });
+
+  it('handles CORS preflight for allowed FRONTEND_ORIGIN only', async () => {
+    const { db, env } = setupTestEnv();
+    dbs.push(db);
+
+    const allowedPreflight = await app.request(
+      '/api/v1/auth/me',
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'http://localhost:5173',
+          'Access-Control-Request-Method': 'GET',
+          'Access-Control-Request-Headers': 'Authorization, Content-Type',
+        },
+      },
+      env,
+    );
+    expect(allowedPreflight.status).toBe(204);
+    expect(allowedPreflight.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173');
+
+    const untrustedPreflight = await app.request(
+      '/api/v1/auth/me',
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://evil.example',
+          'Access-Control-Request-Method': 'GET',
+        },
+      },
+      env,
+    );
+    expect(untrustedPreflight.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  });
+
+  it('allows dev:dev_clerk_* bearer tokens ONLY when APP_ENV=development and DEV_LOCAL_AUTH=true', async () => {
+    const { db, env } = setupTestEnv();
+    dbs.push(db);
+
+    db.exec(`
+      INSERT INTO users (id, clerk_user_id, name, email, phone, role, status, is_active, created_at, updated_at) VALUES
+        ('usr-dev-admin', 'dev_clerk_stf-01', 'Dev Admin', 'devadmin@academy.invalid', '9840112299', 'admin', 'active', 1, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z');
+    `);
+
+    const defaultApp = createApp();
+
+    // Rejected when DEV_LOCAL_AUTH is unset
+    const noFlag = await defaultApp.request(
+      '/api/v1/auth/me',
+      { headers: { Authorization: 'Bearer dev:dev_clerk_stf-01' } },
+      env,
+    );
+    expect(noFlag.status).toBe(401);
+
+    // Allowed when APP_ENV='development' and DEV_LOCAL_AUTH='true'
+    const devEnv: Bindings = { ...env, DEV_LOCAL_AUTH: 'true' };
+    const devOk = await defaultApp.request(
+      '/api/v1/auth/me',
+      { headers: { Authorization: 'Bearer dev:dev_clerk_stf-01' } },
+      devEnv,
+    );
+    expect(devOk.status).toBe(200);
+    const devJson = (await devOk.json()) as { user: { id: string; role: string } };
+    expect(devJson.user.id).toBe('usr-dev-admin');
+    expect(devJson.user.role).toBe('admin');
+
+    // Rejected when APP_ENV is staging or production, even if DEV_LOCAL_AUTH='true'
+    const prodRejected = await defaultApp.request(
+      '/api/v1/auth/me',
+      { headers: { Authorization: 'Bearer dev:dev_clerk_stf-01' } },
+      { ...devEnv, APP_ENV: 'production' },
+    );
+    expect(prodRejected.status).toBe(401);
+
+    const stagingRejected = await defaultApp.request(
+      '/api/v1/auth/me',
+      { headers: { Authorization: 'Bearer dev:dev_clerk_stf-01' } },
+      { ...devEnv, APP_ENV: 'staging' },
+    );
+    expect(stagingRejected.status).toBe(401);
+  });
 });

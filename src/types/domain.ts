@@ -10,6 +10,7 @@ export type ISODateTime = string; // full ISO timestamp
 export type ID = string;
 
 export type Role = 'admin' | 'coach';
+export type UserStatus = 'invited' | 'active' | 'deactivated';
 
 export interface StaffMember {
   id: ID;
@@ -19,6 +20,31 @@ export interface StaffMember {
   email: string;
   /** Squads a coach is assigned to. Admins see everything. */
   squadIds: ID[];
+}
+
+export interface StaffMemberRecord extends StaffMember {
+  clerkUserId: string | null;
+  status: UserStatus;
+  isActive: boolean;
+  deactivatedAt: ISODateTime | null;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+export interface CreateStaffInput {
+  name: string;
+  email: string;
+  phone: string;
+  role: Role;
+  squadIds?: ID[];
+}
+
+export interface UpdateStaffInput {
+  name?: string;
+  phone?: string;
+  role?: Role;
+  isActive?: boolean;
+  squadIds?: ID[];
 }
 
 export type AgeGroup = 'U8' | 'U10' | 'U12' | 'U14' | 'U16' | 'U18';
@@ -59,6 +85,7 @@ export interface Guardian {
 
 export interface Player {
   id: ID;
+  academyCode?: string;
   firstName: string;
   lastName: string;
   dateOfBirth: ISODate;
@@ -71,6 +98,69 @@ export interface Player {
   photoUrl?: string;
   joinedOn: ISODate;
   preferredPosition?: 'Goalkeeper' | 'Defender' | 'Midfielder' | 'Forward';
+}
+
+export interface LinkedGuardian {
+  id: ID;
+  name: string;
+  phone: string;
+  alternatePhone?: string;
+  email?: string;
+  relation: Guardian['relation'];
+  isPrimary: boolean;
+  canPickup: boolean;
+}
+
+export interface EnrollmentHistoryItem {
+  id: ID;
+  squadId: ID;
+  squadName: string;
+  ageGroup: AgeGroup;
+  batchId: ID;
+  batchName: string;
+  effectiveFrom: ISODate;
+  effectiveTo: ISODate | null;
+  changeReason: string | null;
+}
+
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+
+export interface MedicalProfile {
+  studentId: ID;
+  bloodGroup: BloodGroup | null;
+  allergies: string | null;
+  medicalConditions: string | null;
+  medications: string | null;
+  emergencyContactName: string | null;
+  emergencyContactRelation: string | null;
+  emergencyContactPhone: string | null;
+  updatedAt: ISODateTime | null;
+}
+
+export interface MedicalProfileInput {
+  bloodGroup?: BloodGroup | null;
+  allergies?: string | null;
+  medicalConditions?: string | null;
+  medications?: string | null;
+  emergencyContactName?: string | null;
+  emergencyContactRelation?: string | null;
+  emergencyContactPhone?: string | null;
+}
+
+export interface TransferEnrollmentInput {
+  squadId: ID;
+  batchId: ID;
+  effectiveFrom: ISODate;
+  changeReason?: string;
+}
+
+export interface UpdatePlayerInput {
+  firstName?: string;
+  lastName?: string;
+  dateOfBirth?: ISODate;
+  status?: PlayerStatus;
+  registrationStatus?: RegistrationStatus;
+  preferredPosition?: Player['preferredPosition'] | null;
 }
 
 export type AttendanceStatus = 'present' | 'absent' | 'late' | 'excused';

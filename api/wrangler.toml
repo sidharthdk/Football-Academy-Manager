@@ -6,6 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 APP_ENV = "development"
 FRONTEND_ORIGIN = "http://localhost:5173"
+DEV_LOCAL_AUTH = "true"
 
 [[d1_databases]]
 binding = "DB"

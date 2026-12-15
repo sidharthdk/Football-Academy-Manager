@@ -1,11 +1,17 @@
 import { Hono } from 'hono';
+import { cors } from 'hono/cors';
 import type { AppEnv } from './env.js';
 import { AppError, errorResponse } from './lib/errors.js';
 import { createRequireAuth, type VerifyClerkTokenFn } from './middleware/clerkAuth.js';
 import { securityHeaders, verifyOriginOnMutation } from './middleware/security.js';
 import { auditRoutes } from './routes/audit.js';
 import { authRoutes } from './routes/auth.js';
+import { dashboardRoutes } from './routes/dashboard.js';
+import { guardiansRoutes } from './routes/guardians.js';
 import { healthRoutes } from './routes/health.js';
+import { sessionsRoutes } from './routes/sessions.js';
+import { batchesRoutes, locationsRoutes, referenceRoutes, squadsRoutes } from './routes/structure.js';
+import { studentsRoutes } from './routes/students.js';
 import { createUsersRoutes } from './routes/users.js';
 import { createWebhookRoutes, type VerifyWebhookFn } from './routes/webhooks.js';
 import { createClerkAdminClient, type ClerkAdminClient } from './services/clerkAdmin.js';
@@ -20,16 +26,44 @@ export function createApp(deps: AppDependencies = {}) {
   const app = new Hono<AppEnv>();
 
   app.use('*', securityHeaders);
+  app.use(
+    '/api/v1/*',
+    cors({
+      origin: (origin, c) => (origin && origin === c.env.FRONTEND_ORIGIN ? origin : ''),
+      allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowHeaders: ['Authorization', 'Content-Type', 'X-Request-Id'],
+      exposeHeaders: ['X-Request-Id'],
+      maxAge: 600,
+    }),
+  );
   app.use('/api/v1/*', verifyOriginOnMutation);
 
   app.route('/api/v1', healthRoutes);
   app.route('/api/v1/webhooks', createWebhookRoutes(deps.verifyClerkWebhook));
 
   const requireAuth = createRequireAuth(deps.verifyClerkToken);
-  app.use('/api/v1/auth/*', requireAuth);
-  app.use('/api/v1/users', requireAuth);
-  app.use('/api/v1/users/*', requireAuth);
-  app.use('/api/v1/audit-logs', requireAuth);
+  for (const pattern of [
+    '/api/v1/auth/*',
+    '/api/v1/users',
+    '/api/v1/users/*',
+    '/api/v1/audit-logs',
+    '/api/v1/reference',
+    '/api/v1/locations',
+    '/api/v1/locations/*',
+    '/api/v1/batches',
+    '/api/v1/batches/*',
+    '/api/v1/squads',
+    '/api/v1/squads/*',
+    '/api/v1/students',
+    '/api/v1/students/*',
+    '/api/v1/guardians',
+    '/api/v1/guardians/*',
+    '/api/v1/sessions',
+    '/api/v1/sessions/*',
+    '/api/v1/dashboard/*',
+  ]) {
+    app.use(pattern, requireAuth);
+  }
 
   const getClerkAdmin = (env: AppEnv['Bindings']) =>
     deps.clerkAdmin ?? createClerkAdminClient(env.CLERK_SECRET_KEY);
@@ -37,6 +71,14 @@ export function createApp(deps: AppDependencies = {}) {
   app.route('/api/v1/auth', authRoutes);
   app.route('/api/v1/users', createUsersRoutes(getClerkAdmin));
   app.route('/api/v1/audit-logs', auditRoutes);
+  app.route('/api/v1/reference', referenceRoutes);
+  app.route('/api/v1/locations', locationsRoutes);
+  app.route('/api/v1/batches', batchesRoutes);
+  app.route('/api/v1/squads', squadsRoutes);
+  app.route('/api/v1/students', studentsRoutes);
+  app.route('/api/v1/guardians', guardiansRoutes);
+  app.route('/api/v1/sessions', sessionsRoutes);
+  app.route('/api/v1/dashboard', dashboardRoutes);
 
   app.notFound(() => {
     throw new AppError(404, 'NOT_FOUND', 'Endpoint not found.');

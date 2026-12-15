@@ -19,6 +19,7 @@ export interface Bindings {
   CLERK_SECRET_KEY: string;
   CLERK_JWT_KEY?: string;
   CLERK_WEBHOOK_SIGNING_SECRET: string;
+  DEV_LOCAL_AUTH?: string;
   MEDIA_BUCKET?: R2Bucket;
 }
 

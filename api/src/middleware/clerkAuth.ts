@@ -12,7 +12,19 @@ export type VerifyClerkTokenFn = (
   env: AppEnv['Bindings'],
 ) => Promise<VerifiedClerkToken>;
 
+const DEV_CLERK_ID_RE = /^dev_clerk_[a-zA-Z0-9_-]+$/;
+
 const defaultVerifyClerkToken: VerifyClerkTokenFn = async (token, env) => {
+  // Explicitly gated local development auth for seeded test accounts only.
+  // Never active when APP_ENV !== 'development' or DEV_LOCAL_AUTH !== 'true'.
+  if (env.APP_ENV === 'development' && env.DEV_LOCAL_AUTH === 'true' && token.startsWith('dev:')) {
+    const sub = token.slice('dev:'.length).trim();
+    if (!DEV_CLERK_ID_RE.test(sub)) {
+      throw new Error('Invalid local development token subject.');
+    }
+    return { sub };
+  }
+
   const claims = await verifyToken(token, {
     ...(env.CLERK_JWT_KEY ? { jwtKey: env.CLERK_JWT_KEY } : { secretKey: env.CLERK_SECRET_KEY }),
     ...(env.FRONTEND_ORIGIN ? { authorizedParties: [env.FRONTEND_ORIGIN] } : {}),

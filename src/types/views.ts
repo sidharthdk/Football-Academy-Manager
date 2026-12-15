@@ -1,10 +1,13 @@
 import type {
   ActivityEntry,
+  AgeGroup,
   AttendanceStatus,
   Batch,
   Enquiry,
+  EnrollmentHistoryItem,
   FeeFollowUp,
   FormRequest,
+  LinkedGuardian,
   Location,
   Player,
   Squad,
@@ -61,8 +64,19 @@ export interface PlayerListItem extends Player {
   locationName: string;
 }
 
+export interface PaginatedPlayersResult {
+  items: PlayerListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface PlayerProfile extends PlayerListItem {
   coachName: string;
+  eligibleAgeGroup?: AgeGroup;
+  isPlayingUp?: boolean;
+  guardians?: LinkedGuardian[];
+  enrollmentHistory?: EnrollmentHistoryItem[];
   recentAttendance: Array<{ sessionId: string; date: string; status: AttendanceStatus | 'unmarked' }>;
   attendanceRate: number | null;
 }
