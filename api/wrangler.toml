@@ -1,0 +1,37 @@
+name = "fam-api"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_ENV = "development"
+FRONTEND_ORIGIN = "http://localhost:5173"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "fam-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Optional private R2 bucket (deferred until post-B1 file uploads)
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "fam-media-dev"
+
+# [env.staging]
+# name = "fam-api-staging"
+# vars = { APP_ENV = "staging", FRONTEND_ORIGIN = "https://staging.example.invalid" }
+# [[env.staging.d1_databases]]
+# binding = "DB"
+# database_name = "fam-staging"
+# database_id = "<staging-d1-id>"
+# migrations_dir = "migrations"
+
+# [env.production]
+# name = "fam-api-prod"
+# vars = { APP_ENV = "production", FRONTEND_ORIGIN = "https://app.example.invalid" }
+# [[env.production.d1_databases]]
+# binding = "DB"
+# database_name = "fam-prod"
+# database_id = "<prod-d1-id>"
+# migrations_dir = "migrations"

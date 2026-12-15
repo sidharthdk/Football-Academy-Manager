@@ -1,0 +1,223 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/*
+ * Design tokens — Football Academy Manager
+ * ----------------------------------------
+ * Single source of truth for colour, type, radius and elevation.
+ * Components use these via Tailwind utilities (bg-surface, text-ink-secondary,
+ * rounded-control …). Do not introduce raw hex values in components.
+ *
+ * Contrast notes (on #FFFFFF):
+ *   ink #1D1D1F            ≈ 16.8:1
+ *   ink-secondary #6E6E73  ≈ 5.0:1  → small secondary text
+ *   ink-tertiary #86868B   ≈ 3.5:1  → large text, icons, placeholders only
+ *   success/warning/error "-ink" variants are darkened for ≥ 4.5:1 text.
+ */
+@theme {
+  /* Reset Tailwind's default palette so only brand tokens exist */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* Neutrals */
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #6e6e73;
+  --color-ink-tertiary: #86868b;
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #fafafc;
+  --color-line: #d2d2d7;
+  --color-line-subtle: #e8e8ed;
+  --color-fill: #f0f0f3; /* hover / pressed neutral fill */
+
+  /* Action */
+  --color-accent: #0071e3;
+  --color-accent-hover: #0064c8;
+  --color-accent-pressed: #0058b0;
+  --color-accent-subtle: #e9f2fd;
+  --color-accent-ink: #0062c4;
+
+  /* Status */
+  --color-success: #34a853;
+  --color-success-ink: #1e7b38;
+  --color-success-subtle: #eaf6ed;
+  --color-warning: #e5a000;
+  --color-warning-ink: #8a5d00;
+  --color-warning-subtle: #fdf4de;
+  --color-error: #e5484d;
+  --color-error-ink: #c22a30;
+  --color-error-subtle: #fdeced;
+
+  /* Typography — SF Pro on Apple platforms, self-hosted Inter elsewhere */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', 'Helvetica Neue',
+    Arial, sans-serif;
+
+  /* Type scale (size / line-height / tracking) */
+  --text-title: 1.75rem; /* 28px page title */
+  --text-title--line-height: 2.125rem;
+  --text-title--letter-spacing: -0.022em;
+  --text-title--font-weight: 600;
+
+  --text-heading: 1.0625rem; /* 17px section heading */
+  --text-heading--line-height: 1.5rem;
+  --text-heading--letter-spacing: -0.012em;
+  --text-heading--font-weight: 600;
+
+  --text-body: 0.9375rem; /* 15px body */
+  --text-body--line-height: 1.375rem;
+  --text-body--letter-spacing: -0.006em;
+
+  --text-table: 0.875rem; /* 14px table content */
+  --text-table--line-height: 1.25rem;
+
+  --text-label: 0.8125rem; /* 13px form labels */
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 500;
+
+  --text-meta: 0.75rem; /* 12px metadata, status */
+  --text-meta--line-height: 1rem;
+  --text-meta--letter-spacing: 0.004em;
+
+  --text-figure: 1.625rem; /* 26px summary figures */
+  --text-figure--line-height: 2rem;
+  --text-figure--letter-spacing: -0.02em;
+  --text-figure--font-weight: 600;
+
+  /* Radii — 8px controls, 12px surfaces */
+  --radius-control: 8px;
+  --radius-surface: 12px;
+  --radius-pill: 999px;
+
+  /* Elevation — reserved for floating layers only (menus, dialogs, toasts) */
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.08);
+  --shadow-dialog: 0 2px 6px rgb(0 0 0 / 0.05), 0 24px 48px rgb(0 0 0 / 0.14);
+
+  /* Layout */
+  --spacing-sidebar: 15.5rem;
+  --spacing-topbar: 3.5rem;
+  --container-content: 76rem;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --animate-fade-in: fade-in 160ms var(--ease-standard);
+  --animate-scale-in: scale-in 180ms var(--ease-standard);
+  --animate-slide-in: slide-in 220ms var(--ease-standard);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes scale-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+/* z-index scale */
+:root {
+  --z-sticky: 10;
+  --z-drawer: 30;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-canvas text-body text-ink font-sans;
+    font-feature-settings: 'cv11', 'ss01';
+    touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'],
+  a[href],
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Prevent iOS zoom on focus: form text ≥ 16px on small screens */
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  ::selection {
+    background: var(--color-accent-subtle);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scroll-contain {
+    overscroll-behavior: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

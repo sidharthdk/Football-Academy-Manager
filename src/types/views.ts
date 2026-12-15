@@ -1,0 +1,134 @@
+import type {
+  ActivityEntry,
+  AttendanceStatus,
+  Batch,
+  Enquiry,
+  FeeFollowUp,
+  FormRequest,
+  Location,
+  Player,
+  Squad,
+  StaffMember,
+  Tournament,
+  TrainingSession,
+  TrialBooking,
+} from './domain';
+
+/**
+ * View models returned by the data layer — shaped for screens so components
+ * do not join raw tables themselves. A backend can serve these directly
+ * (BFF style) or the API client can assemble them.
+ */
+
+export interface ReferenceData {
+  locations: Location[];
+  staff: StaffMember[];
+  squads: Squad[];
+  batches: Batch[];
+}
+
+export interface SessionSummary {
+  id: string;
+  date: string;
+  squadId: string;
+  squadName: string;
+  batchId: string;
+  batchName: string;
+  locationId: string;
+  locationName: string;
+  coachId: string;
+  coachName: string;
+  startTime: string;
+  endTime: string;
+  status: TrainingSession['status'];
+  cancellationReason?: string;
+  rosterCount: number;
+  markedCount: number;
+  /** present + late */
+  attendedCount: number;
+}
+
+export interface SessionDetail extends SessionSummary {
+  roster: Player[];
+  attendance: Record<string, AttendanceStatus>;
+  attendanceSavedAt?: string;
+}
+
+export interface PlayerListItem extends Player {
+  fullName: string;
+  squadName: string;
+  batchName: string;
+  locationName: string;
+}
+
+export interface PlayerProfile extends PlayerListItem {
+  coachName: string;
+  recentAttendance: Array<{ sessionId: string; date: string; status: AttendanceStatus | 'unmarked' }>;
+  attendanceRate: number | null;
+}
+
+export interface FeeFollowUpItem extends FeeFollowUp {
+  playerName: string;
+  squadName: string;
+  guardianName: string;
+  guardianPhone: string;
+}
+
+export interface FormRequestItem extends FormRequest {
+  playerName: string;
+  guardianName: string;
+  squadName: string;
+}
+
+export interface TrialItem extends TrialBooking {
+  locationName: string;
+}
+
+export interface TournamentItem extends Tournament {
+  squadNames: string[];
+}
+
+export interface AdminDashboardData {
+  date: string;
+  sessions: SessionSummary[];
+  totals: {
+    activePlayers: number;
+    trialPlayers: number;
+    sessionsToday: number;
+    sessionsCancelled: number;
+    sessionsAttendanceComplete: number;
+    playersExpected: number;
+    playersPresent: number;
+    playersMarked: number;
+  };
+  enquiries: { open: number; newToday: Enquiry[]; overdue: Enquiry[] };
+  trialsToday: TrialItem[];
+  trialsNeedingAction: TrialItem[];
+  feeFollowUps: { overdue: FeeFollowUpItem[]; dueSoon: FeeFollowUpItem[]; overdueAmount: number };
+  unsignedForms: FormRequestItem[];
+  tournaments: TournamentItem[];
+  activity: ActivityEntry[];
+}
+
+export interface SquadOverview {
+  id: string;
+  name: string;
+  ageGroup: string;
+  playerCount: number;
+  /** Share of present/late marks over the last 14 days of sessions, 0–1. */
+  recentAttendanceRate: number | null;
+  nextSession: SessionSummary | null;
+}
+
+export interface CoachDashboardData {
+  date: string;
+  coach: StaffMember;
+  sessionsToday: SessionSummary[];
+  squads: SquadOverview[];
+  playersToFollowUp: Array<{ player: PlayerListItem; missed: number; of: number }>;
+  tournaments: TournamentItem[];
+}
+
+export interface NewPlayerResult {
+  player: PlayerListItem;
+}

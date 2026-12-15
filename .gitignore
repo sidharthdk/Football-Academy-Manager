@@ -1,0 +1,10 @@
+node_modules
+dist
+.ui-check
+*.local
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
