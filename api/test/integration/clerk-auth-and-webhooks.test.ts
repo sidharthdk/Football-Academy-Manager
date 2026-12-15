@@ -116,7 +116,7 @@ describe('Clerk authentication, instant revocation & webhooks', () => {
 
     // Coach cannot access Admin route
     const coachAdminCheck = await app.request(
-      '/api/v1/auth/admin-check',
+      '/api/v1/users',
       { headers: { Authorization: 'Bearer clerk_coach_1' } },
       env,
     );
@@ -124,7 +124,7 @@ describe('Clerk authentication, instant revocation & webhooks', () => {
 
     // Admin can access Admin route
     const adminCheck = await app.request(
-      '/api/v1/auth/admin-check',
+      '/api/v1/users',
       { headers: { Authorization: 'Bearer clerk_admin_1' } },
       env,
     );

@@ -3,7 +3,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env.js';
 import { nowUTC } from '../lib/dates.js';
 import { AppError } from '../lib/errors.js';
-import { createId } from '../lib/ids.js';
+import { buildAuditStatement } from '../services/audit.js';
 
 export interface ClerkWebhookEvent {
   type: string;
@@ -88,18 +88,17 @@ export function createWebhookRoutes(verifyFn: VerifyWebhookFn = defaultVerifyWeb
              SET clerk_user_id = ?1, status = 'active', updated_at = ?2
              WHERE id = ?3 AND clerk_user_id IS NULL`,
           ).bind(evt.data.id, now, invitedUser.id),
-          c.env.DB.prepare(
-            `INSERT INTO audit_logs (
-               id, actor_user_id, actor_name, category, action, entity_type, entity_id, summary, metadata_json, ip_address, created_at
-             ) VALUES (?1, ?2, ?3, 'auth', 'user.clerk_linked', 'user', ?2, ?4, ?5, NULL, ?6)`,
-          ).bind(
-            createId('aud'),
-            invitedUser.id,
-            invitedUser.name,
-            `Linked Clerk account for ${invitedUser.name}`,
-            JSON.stringify({ svixId }),
-            now,
-          ),
+          buildAuditStatement(c.env.DB, {
+            actorUserId: invitedUser.id,
+            actorName: invitedUser.name,
+            category: 'auth',
+            action: 'user.clerk_linked',
+            entityType: 'user',
+            entityId: invitedUser.id,
+            summary: `Linked Clerk account for ${invitedUser.name}`,
+            metadata: { svixId },
+            createdAt: now,
+          }),
         ]);
         return c.json({ ok: true, linked: true }, 200);
       }
@@ -110,17 +109,17 @@ export function createWebhookRoutes(verifyFn: VerifyWebhookFn = defaultVerifyWeb
           `INSERT INTO webhook_events (svix_id, event_type, processed_at)
            VALUES (?1, ?2, ?3)`,
         ).bind(svixId, evt.type, now),
-        c.env.DB.prepare(
-          `INSERT INTO audit_logs (
-             id, actor_user_id, actor_name, category, action, entity_type, entity_id, summary, metadata_json, ip_address, created_at
-           ) VALUES (?1, NULL, 'Clerk Webhook', 'auth', 'user.uninvited_signup_ignored', 'clerk_user', ?2, ?3, ?4, NULL, ?5)`,
-        ).bind(
-          createId('aud'),
-          evt.data.id,
-          'Ignored uninvited Clerk user creation',
-          JSON.stringify({ svixId }),
-          now,
-        ),
+        buildAuditStatement(c.env.DB, {
+          actorUserId: null,
+          actorName: 'Clerk Webhook',
+          category: 'auth',
+          action: 'user.uninvited_signup_ignored',
+          entityType: 'clerk_user',
+          entityId: evt.data.id,
+          summary: 'Ignored uninvited Clerk user creation',
+          metadata: { svixId },
+          createdAt: now,
+        }),
       ]);
       return c.json({ ok: true, linked: false }, 200);
     }
@@ -178,17 +177,17 @@ export function createWebhookRoutes(verifyFn: VerifyWebhookFn = defaultVerifyWeb
              SET is_active = 0, status = 'deactivated', deactivated_at = ?1, updated_at = ?1
              WHERE id = ?2`,
           ).bind(now, mapped.id),
-          c.env.DB.prepare(
-            `INSERT INTO audit_logs (
-               id, actor_user_id, actor_name, category, action, entity_type, entity_id, summary, metadata_json, ip_address, created_at
-             ) VALUES (?1, NULL, 'Clerk Webhook', 'auth', 'user.deactivated_from_clerk', 'user', ?2, ?3, ?4, NULL, ?5)`,
-          ).bind(
-            createId('aud'),
-            mapped.id,
-            `Deactivated ${mapped.name} after Clerk account deletion`,
-            JSON.stringify({ svixId }),
-            now,
-          ),
+          buildAuditStatement(c.env.DB, {
+            actorUserId: null,
+            actorName: 'Clerk Webhook',
+            category: 'auth',
+            action: 'user.deactivated_from_clerk',
+            entityType: 'user',
+            entityId: mapped.id,
+            summary: `Deactivated ${mapped.name} after Clerk account deletion`,
+            metadata: { svixId },
+            createdAt: now,
+          }),
         );
       }
 

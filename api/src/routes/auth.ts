@@ -1,6 +1,5 @@
 import { Hono } from 'hono';
 import type { AppEnv } from '../env.js';
-import { requireRole } from '../middleware/rbac.js';
 
 export const authRoutes = new Hono<AppEnv>();
 
@@ -20,9 +19,4 @@ authRoutes.get('/me', (c) => {
       squadIds: auth.squadIds,
     },
   });
-});
-
-/** Admin-only diagnostic check for role-based enforcement tests. */
-authRoutes.get('/admin-check', requireRole('admin'), (c) => {
-  return c.json({ ok: true, role: c.get('auth').role });
 });
