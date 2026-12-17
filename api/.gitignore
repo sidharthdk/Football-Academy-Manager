@@ -3,4 +3,5 @@ node_modules
 .dev.vars
 *.db
 *.sql
+!migrations/*.sql
 export-output
