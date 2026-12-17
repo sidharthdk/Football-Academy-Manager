@@ -19,14 +19,20 @@ migrations_dir = "migrations"
 # binding = "MEDIA_BUCKET"
 # bucket_name = "fam-media-dev"
 
-# [env.staging]
-# name = "fam-api-staging"
-# vars = { APP_ENV = "staging", FRONTEND_ORIGIN = "https://staging.example.invalid" }
-# [[env.staging.d1_databases]]
-# binding = "DB"
-# database_name = "fam-staging"
-# database_id = "<staging-d1-id>"
-# migrations_dir = "migrations"
+[env.staging]
+name = "fam-api-staging"
+
+[env.staging.vars]
+APP_ENV = "staging"
+DEMO_AUTH_ENABLED = "true"
+# Set to the exact deployed Cloudflare Pages staging URL once created (no trailing slash)
+FRONTEND_ORIGIN = ""
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "fam-staging"
+database_id = "fce3e40b-73ac-44be-a9fd-cfc298d06d93"
+migrations_dir = "migrations"
 
 # [env.production]
 # name = "fam-api-prod"
