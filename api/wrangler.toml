@@ -25,8 +25,8 @@ name = "fam-api-staging"
 [env.staging.vars]
 APP_ENV = "staging"
 DEMO_AUTH_ENABLED = "true"
-# Set to the exact deployed Cloudflare Pages staging URL once created (no trailing slash)
-FRONTEND_ORIGIN = ""
+# Exact deployed Cloudflare Pages staging origin (no trailing slash)
+FRONTEND_ORIGIN = "https://fam-client-demo.pages.dev"
 
 [[env.staging.d1_databases]]
 binding = "DB"
