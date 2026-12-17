@@ -1,6 +1,7 @@
 import { verifyToken } from '@clerk/backend';
 import type { MiddlewareHandler } from 'hono';
 import type { AppEnv, Role, UserStatus } from '../env.js';
+import { isStagingDemoAuthEnabled, verifyDemoSessionToken } from '../lib/demoAuth.js';
 import { AppError } from '../lib/errors.js';
 
 export interface VerifiedClerkToken {
@@ -25,8 +26,22 @@ const defaultVerifyClerkToken: VerifyClerkTokenFn = async (token, env) => {
     return { sub };
   }
 
+  // Dedicated staging-only signed demo session tokens.
+  // Unconditionally rejected in production or when DEMO_AUTH_ENABLED !== 'true'.
+  if (token.startsWith('demo.')) {
+    if (!isStagingDemoAuthEnabled(env)) {
+      throw new Error('Staging demo authentication is not active.');
+    }
+    const verified = await verifyDemoSessionToken(token, env.DEMO_SESSION_SECRET!);
+    return { sub: verified.sub };
+  }
+
+  if (!env.CLERK_JWT_KEY && !env.CLERK_SECRET_KEY) {
+    throw new Error('Clerk token verification keys are not configured.');
+  }
+
   const claims = await verifyToken(token, {
-    ...(env.CLERK_JWT_KEY ? { jwtKey: env.CLERK_JWT_KEY } : { secretKey: env.CLERK_SECRET_KEY }),
+    ...(env.CLERK_JWT_KEY ? { jwtKey: env.CLERK_JWT_KEY } : { secretKey: env.CLERK_SECRET_KEY! }),
     ...(env.FRONTEND_ORIGIN ? { authorizedParties: [env.FRONTEND_ORIGIN] } : {}),
   });
   return { sub: claims.sub };

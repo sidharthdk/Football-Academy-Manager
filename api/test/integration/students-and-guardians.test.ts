@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Bindings } from '../../src/env.js';
 import { createApp } from '../../src/index.js';
+import { addDays, todayIST } from '../../src/lib/dates.js';
 import { TestD1Database } from '../helpers/d1-sqlite.js';
 
 const mig1 = readFileSync(path.resolve(process.cwd(), 'migrations/0001_initial_schema.sql'), 'utf8');
@@ -147,7 +148,7 @@ describe('Students, isolated medical profiles, guardians & enrollment history', 
         body: JSON.stringify({
           squadId: 'sq-u10a',
           batchId: 'bt-eve',
-          effectiveFrom: '2026-12-16',
+          effectiveFrom: addDays(todayIST(), 1),
           changeReason: 'Moved to age-appropriate U10 squad',
         }),
       },

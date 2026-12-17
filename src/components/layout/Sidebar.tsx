@@ -76,6 +76,9 @@ function SidebarFooter({ role }: { role: Role }) {
       {authMode === 'dev-local' && (
         <p className="mt-0.5 text-meta text-ink-tertiary">Local development API</p>
       )}
+      {authMode === 'staging-demo' && (
+        <p className="mt-0.5 text-meta text-ink-tertiary">Demo environment · Fictional data</p>
+      )}
     </div>
   );
 }

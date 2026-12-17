@@ -13,6 +13,9 @@ export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'BUSINESS_RULE_VIOLATION'
   | 'WEBHOOK_INVALID'
+  | 'WEBHOOK_NOT_CONFIGURED'
+  | 'DEMO_AUTH_DISABLED'
+  | 'TOO_MANY_REQUESTS'
   | 'INTERNAL_ERROR';
 
 export class AppError extends Error {

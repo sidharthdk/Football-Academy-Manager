@@ -7,6 +7,9 @@ export interface ClerkAdminClient {
 }
 
 export function createClerkAdminClient(secretKey: string): ClerkAdminClient {
+  if (!secretKey) {
+    throw new Error('CLERK_SECRET_KEY is required to create Clerk admin client.');
+  }
   const clerk = createClerkClient({ secretKey });
 
   return {
@@ -29,6 +32,24 @@ export function createClerkAdminClient(secretKey: string): ClerkAdminClient {
 
     async unbanUser(clerkUserId) {
       await clerk.users.unbanUser(clerkUserId);
+    },
+  };
+}
+
+/**
+ * Staging-only fallback when Clerk is intentionally omitted for demo login.
+ * Staff activation/deactivation in D1 works immediately while skipping external Clerk API calls.
+ */
+export function createDemoNoopClerkAdminClient(): ClerkAdminClient {
+  return {
+    async inviteUser() {
+      return { invitationId: `demo_inv_${crypto.randomUUID().slice(0, 8)}` };
+    },
+    async banUser() {
+      /* Demo mode enforces immediate revocation in D1 */
+    },
+    async unbanUser() {
+      /* Demo mode restores access in D1 */
     },
   };
 }

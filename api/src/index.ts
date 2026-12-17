@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { AppEnv } from './env.js';
+import { isStagingDemoAuthEnabled } from './lib/demoAuth.js';
 import { AppError, errorResponse } from './lib/errors.js';
 import { createRequireAuth, type VerifyClerkTokenFn } from './middleware/clerkAuth.js';
 import { securityHeaders, verifyOriginOnMutation } from './middleware/security.js';
@@ -10,6 +11,7 @@ import { authRoutes } from './routes/auth.js';
 import { communicationsRoutes } from './routes/communications.js';
 import { consentsRoutes, publicConsentsRoutes } from './routes/consents.js';
 import { dashboardRoutes } from './routes/dashboard.js';
+import { demoAuthRoutes } from './routes/demoAuth.js';
 import { enquiriesRoutes, trialsRoutes } from './routes/enquiries.js';
 import { feesRoutes } from './routes/fees.js';
 import { guardiansRoutes } from './routes/guardians.js';
@@ -20,7 +22,11 @@ import { studentsRoutes } from './routes/students.js';
 import { tournamentsRoutes } from './routes/tournaments.js';
 import { createUsersRoutes } from './routes/users.js';
 import { createWebhookRoutes, type VerifyWebhookFn } from './routes/webhooks.js';
-import { createClerkAdminClient, type ClerkAdminClient } from './services/clerkAdmin.js';
+import {
+  createClerkAdminClient,
+  createDemoNoopClerkAdminClient,
+  type ClerkAdminClient,
+} from './services/clerkAdmin.js';
 
 export interface AppDependencies {
   verifyClerkToken?: VerifyClerkTokenFn;
@@ -45,6 +51,7 @@ export function createApp(deps: AppDependencies = {}) {
   app.use('/api/v1/*', verifyOriginOnMutation);
 
   app.route('/api/v1', healthRoutes);
+  app.route('/api/v1/demo-auth', demoAuthRoutes);
   app.route('/api/v1/webhooks', createWebhookRoutes(deps.verifyClerkWebhook));
   // Unauthenticated public guardian consent endpoints (token-gated via SHA-256 hash)
   app.route('/api/v1/public/consents', publicConsentsRoutes);
@@ -87,8 +94,12 @@ export function createApp(deps: AppDependencies = {}) {
     app.use(pattern, requireAuth);
   }
 
-  const getClerkAdmin = (env: AppEnv['Bindings']) =>
-    deps.clerkAdmin ?? createClerkAdminClient(env.CLERK_SECRET_KEY);
+  const getClerkAdmin = (env: AppEnv['Bindings']) => {
+    if (deps.clerkAdmin) return deps.clerkAdmin;
+    if (env.CLERK_SECRET_KEY) return createClerkAdminClient(env.CLERK_SECRET_KEY);
+    if (isStagingDemoAuthEnabled(env)) return createDemoNoopClerkAdminClient();
+    throw new AppError(500, 'INTERNAL_ERROR', 'Clerk secret key is not configured.');
+  };
 
   app.route('/api/v1/auth', authRoutes);
   app.route('/api/v1/users', createUsersRoutes(getClerkAdmin));

@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react';
-import { SignIn } from '@clerk/clerk-react';
-import { ArrowRight, ClipboardCheck, LogOut, ShieldAlert, TrendingUp, Trophy } from 'lucide-react';
+import { Suspense, lazy, useState, type FormEvent } from 'react';
+import { ArrowRight, ClipboardCheck, LoaderCircle, LogOut, ShieldAlert, TrendingUp, Trophy } from 'lucide-react';
+import type { DemoAccountId } from '@/data/api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
 import { ClubRibbon, ClubShieldCrest } from '@/components/ui/BrandMark';
@@ -9,20 +9,25 @@ import { Panel } from '@/components/ui/Layout';
 import { EmptyState, ErrorState, LoadingRegion, Skeleton } from '@/components/ui/States';
 import { TextField } from '@/components/ui/TextField';
 
-const DEV_ACCOUNTS = [
+const LazyClerkSignInBox = lazy(() => import('./ClerkSignInBox'));
+
+const PRESET_ACCOUNTS = [
   {
+    accountId: 'stf-01' as DemoAccountId,
     clerkId: 'dev_clerk_stf-01',
     name: 'Priya Raghavan',
     subtitle: 'Administrator · Full academy access',
     roleLabel: 'Admin',
   },
   {
+    accountId: 'stf-03' as DemoAccountId,
     clerkId: 'dev_clerk_stf-03',
     name: 'Karthik Subramanian',
     subtitle: 'Head Coach · U14 Academy A, U16 Academy',
     roleLabel: 'Coach',
   },
   {
+    accountId: 'stf-04' as DemoAccountId,
     clerkId: 'dev_clerk_stf-04',
     name: 'Divya Krishnan',
     subtitle: 'Head Coach · U12 Girls, U14 Girls',
@@ -129,9 +134,15 @@ function AcademyAuthHeader() {
 export function SignInPage({
   mode,
   onDevSignIn,
+  onDemoSignIn,
+  demoPendingId,
+  demoError,
 }: {
-  mode: 'clerk' | 'dev-local';
+  mode: 'clerk' | 'staging-demo' | 'dev-local';
   onDevSignIn?: (clerkId: string) => void;
+  onDemoSignIn?: (accountId: DemoAccountId) => void | Promise<void>;
+  demoPendingId?: DemoAccountId | null;
+  demoError?: string | null;
 }) {
   const [customClerkId, setCustomClerkId] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -151,6 +162,8 @@ export function SignInPage({
     onDevSignIn?.(trimmed);
   }
 
+  const isStagingDemo = mode === 'staging-demo';
+
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink lg:grid lg:grid-cols-12">
       <ClubRibbon className="fixed inset-x-0 top-0 z-[var(--z-sticky)]" />
@@ -159,7 +172,7 @@ export function SignInPage({
 
       <main className="relative flex flex-1 flex-col justify-center overflow-hidden bg-[#1d5430] px-6 py-10 sm:px-10 sm:py-12 lg:col-span-6 lg:px-14 xl:col-span-7">
         <img
-          src="/images/login-pitch-grass.png"
+          src="/images/login-pitch-grass.webp"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 size-full object-cover"
@@ -181,91 +194,117 @@ export function SignInPage({
         <div className="relative z-10 mx-auto w-full max-w-md">
           {mode === 'clerk' ? (
             <div className="flex justify-center">
-              <SignIn
-                routing="hash"
-                appearance={{
-                  variables: {
-                    colorPrimary: '#257AAD',
-                    colorText: '#13222E',
-                    colorTextSecondary: '#4E6373',
-                    colorBackground: '#FFFFFF',
-                    colorInputBackground: '#FFFFFF',
-                    colorInputText: '#13222E',
-                    borderRadius: '10px',
-                    fontFamily: '"Plus Jakarta Sans Variable", system-ui, sans-serif',
-                  },
-                  elements: {
-                    rootBox: 'w-full flex justify-center',
-                    card: 'shadow-dialog border border-white/60 rounded-[12px] w-full',
-                  },
-                }}
-              />
+              <Suspense
+                fallback={
+                  <Panel className="w-full shadow-dialog" bodyClassName="p-6 space-y-3">
+                    <Skeleton className="h-5 w-40" />
+                    <Skeleton className="h-10 w-full" />
+                    <Skeleton className="h-10 w-full" />
+                  </Panel>
+                }
+              >
+                <LazyClerkSignInBox />
+              </Suspense>
             </div>
           ) : (
             <Panel className="shadow-dialog" bodyClassName="p-5 sm:p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-heading text-ink">Sign in for local development</h2>
+                  <h2 className="text-heading text-ink">
+                    {isStagingDemo ? 'Demo sign in' : 'Sign in for local development'}
+                  </h2>
                   <p className="mt-1 text-meta text-ink-secondary">
-                    <code>VITE_CLERK_PUBLISHABLE_KEY</code> is not configured. Select a seeded D1 staff
-                    account to verify server-side authorization locally.
+                    {isStagingDemo ? (
+                      'Select a seeded demo account below to explore Football Academy Manager with fictional academy data.'
+                    ) : (
+                      <>
+                        <code>VITE_CLERK_PUBLISHABLE_KEY</code> is not configured. Select a seeded D1 staff
+                        account to verify server-side authorization locally.
+                      </>
+                    )}
                   </p>
                 </div>
                 <Badge tone="gold" dot={false}>
-                  Local dev
+                  {isStagingDemo ? 'Demo environment' : 'Local dev'}
                 </Badge>
               </div>
 
-              <div className="space-y-2" role="group" aria-label="Seeded local staff accounts">
-                {DEV_ACCOUNTS.map((acct) => (
-                  <button
-                    key={acct.clerkId}
-                    type="button"
-                    onClick={() => onDevSignIn?.(acct.clerkId)}
-                    className="flex w-full items-center justify-between gap-3 rounded-control border border-line-subtle bg-surface px-3.5 py-3 text-left transition-colors duration-150 hover:border-brand-sky hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent"
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Avatar
-                        name={acct.name}
-                        size="sm"
-                        className={
-                          acct.roleLabel === 'Admin'
-                            ? 'bg-gold-subtle text-gold-ink ring-brand-gold/70'
-                            : undefined
-                        }
-                      />
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-table font-medium text-ink">{acct.name}</span>
-                          <Badge tone={acct.roleLabel === 'Admin' ? 'gold' : 'accent'} dot={false}>
-                            {acct.roleLabel}
-                          </Badge>
+              {isStagingDemo && demoError && (
+                <div role="alert" className="rounded-control border border-error/30 bg-error-subtle px-3.5 py-2.5 text-meta text-error-ink">
+                  {demoError}
+                </div>
+              )}
+
+              <div className="space-y-2" role="group" aria-label={isStagingDemo ? 'Demo staff accounts' : 'Seeded local staff accounts'}>
+                {PRESET_ACCOUNTS.map((acct) => {
+                  const isBusy = isStagingDemo && demoPendingId === acct.accountId;
+                  const disabled = isStagingDemo && demoPendingId !== null;
+                  return (
+                    <button
+                      key={acct.accountId}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() =>
+                        isStagingDemo
+                          ? void onDemoSignIn?.(acct.accountId)
+                          : onDevSignIn?.(acct.clerkId)
+                      }
+                      className="flex w-full items-center justify-between gap-3 rounded-control border border-line-subtle bg-surface px-3.5 py-3 text-left transition-colors duration-150 hover:border-brand-sky hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-60"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar
+                          name={acct.name}
+                          size="sm"
+                          className={
+                            acct.roleLabel === 'Admin'
+                              ? 'bg-gold-subtle text-gold-ink ring-brand-gold/70'
+                              : undefined
+                          }
+                        />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="truncate text-table font-medium text-ink">{acct.name}</span>
+                            <Badge tone={acct.roleLabel === 'Admin' ? 'gold' : 'accent'} dot={false}>
+                              {acct.roleLabel}
+                            </Badge>
+                          </div>
+                          <p className="mt-0.5 truncate text-meta text-ink-secondary">{acct.subtitle}</p>
                         </div>
-                        <p className="mt-0.5 truncate text-meta text-ink-secondary">{acct.subtitle}</p>
                       </div>
-                    </div>
-                    <ArrowRight className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
-                  </button>
-                ))}
+                      {isBusy ? (
+                        <LoaderCircle className="size-4 shrink-0 animate-spin text-accent" aria-hidden="true" />
+                      ) : (
+                        <ArrowRight className="size-4 shrink-0 text-ink-tertiary" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              <form onSubmit={handleCustomSubmit} noValidate className="space-y-3 border-t border-line-subtle pt-4">
-                <TextField
-                  label="Or sign in with another dev Clerk ID"
-                  name="devClerkId"
-                  value={customClerkId}
-                  onChange={(e) => {
-                    setCustomClerkId(e.target.value);
-                    if (formError) setFormError(null);
-                  }}
-                  error={formError ?? undefined}
-                  placeholder="e.g. dev_clerk_stf-09"
-                  hint="Production builds require Clerk authentication and reject local dev tokens."
-                />
-                <Button type="submit" variant="primary" className="w-full">
-                  Continue to academy portal
-                </Button>
-              </form>
+              {isStagingDemo ? (
+                <p className="border-t border-line-subtle pt-4 text-meta text-ink-secondary">
+                  Public demonstration environment using fictional data only. Production deployments require verified
+                  employee invitations via Clerk.
+                </p>
+              ) : (
+                <form onSubmit={handleCustomSubmit} noValidate className="space-y-3 border-t border-line-subtle pt-4">
+                  <TextField
+                    label="Or sign in with another dev Clerk ID"
+                    name="devClerkId"
+                    value={customClerkId}
+                    onChange={(e) => {
+                      setCustomClerkId(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    error={formError ?? undefined}
+                    placeholder="e.g. dev_clerk_stf-09"
+                    hint="Production builds require Clerk authentication and reject local dev tokens."
+                  />
+                  <Button type="submit" variant="primary" className="w-full">
+                    Continue to academy portal
+                  </Button>
+                </form>
+              )}
             </Panel>
           )}
         </div>

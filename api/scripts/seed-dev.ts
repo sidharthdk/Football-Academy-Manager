@@ -394,30 +394,85 @@ export function buildDevSeedSql(referenceDate = '2026-12-15'): string {
   return lines.join('\n') + '\n';
 }
 
+function todayIST(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+export function buildDemoResetSql(): string {
+  return [
+    '-- RESET DEMO DATA ONLY — Refused in production.',
+    'PRAGMA foreign_keys = OFF;',
+    'DELETE FROM audit_logs;',
+    'DELETE FROM consent_events;',
+    'DELETE FROM consent_records;',
+    'DELETE FROM tournament_participants;',
+    'DELETE FROM tournament_matches;',
+    'DELETE FROM tournament_squads;',
+    'DELETE FROM tournaments;',
+    'DELETE FROM message_logs;',
+    'DELETE FROM player_assessments;',
+    'DELETE FROM fee_followups;',
+    'DELETE FROM payments;',
+    'DELETE FROM fee_charges;',
+    'DELETE FROM trial_bookings;',
+    'DELETE FROM enquiries;',
+    'DELETE FROM coach_attendance;',
+    'DELETE FROM student_attendance;',
+    'DELETE FROM training_sessions;',
+    'DELETE FROM student_enrollments;',
+    'DELETE FROM student_guardians;',
+    'DELETE FROM student_documents;',
+    'DELETE FROM student_medical_profiles;',
+    'DELETE FROM guardians;',
+    'DELETE FROM students;',
+    'DELETE FROM coach_assignments;',
+    'DELETE FROM squads;',
+    'DELETE FROM batches;',
+    'DELETE FROM locations;',
+    'DELETE FROM users;',
+    'DELETE FROM webhook_events;',
+    'DELETE FROM registration_requests;',
+    'PRAGMA foreign_keys = ON;',
+    '',
+  ].join('\n');
+}
+
 function main() {
   const args = process.argv.slice(2);
   const flag = (name: string): string | undefined => {
     const idx = args.indexOf(`--${name}`);
     return idx >= 0 ? args[idx + 1] : undefined;
   };
+  const hasFlag = (name: string): boolean => args.includes(`--${name}`);
   const sqlOut = flag('sql-out');
   const sqlitePath = flag('sqlite');
   const target = flag('target') ?? '';
+  const dateArg = flag('date') ?? todayIST();
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateArg)) {
+    throw new Error(`Invalid --date "${dateArg}". Expected YYYY-MM-DD.`);
+  }
 
   assertNonProduction(process.env, target);
-  const sql = buildDevSeedSql();
+  const seedSql = buildDevSeedSql(dateArg);
+  const sql = hasFlag('reset') ? `${buildDemoResetSql()}${seedSql}` : seedSql;
 
   if (sqlOut) {
     mkdirSync(path.dirname(path.resolve(sqlOut)), { recursive: true });
     writeFileSync(sqlOut, sql, 'utf8');
-    console.log(`Wrote dev seed SQL (${Buffer.byteLength(sql)} bytes) to ${sqlOut}`);
+    console.log(`Wrote dev seed SQL for ${dateArg} (${Buffer.byteLength(sql)} bytes) to ${sqlOut}`);
   }
 
   if (sqlitePath) {
     const db = new DatabaseSync(sqlitePath);
     db.exec(sql);
     db.close();
-    console.log(`Applied dev seed SQL into SQLite database ${sqlitePath}`);
+    console.log(`Applied dev seed SQL (${dateArg}) into SQLite database ${sqlitePath}`);
   }
 
   if (!sqlOut && !sqlitePath) {

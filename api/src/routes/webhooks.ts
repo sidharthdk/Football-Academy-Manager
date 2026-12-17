@@ -47,6 +47,10 @@ export function createWebhookRoutes(verifyFn: VerifyWebhookFn = defaultVerifyWeb
       throw new AppError(400, 'WEBHOOK_INVALID', 'Missing Svix webhook identifier.');
     }
 
+    if (!c.env.CLERK_WEBHOOK_SIGNING_SECRET) {
+      throw new AppError(503, 'WEBHOOK_NOT_CONFIGURED', 'Clerk webhook signing secret is not configured.');
+    }
+
     let evt: ClerkWebhookEvent;
     try {
       evt = await verifyFn(c.req.raw, c.env.CLERK_WEBHOOK_SIGNING_SECRET);
@@ -70,11 +74,11 @@ export function createWebhookRoutes(verifyFn: VerifyWebhookFn = defaultVerifyWeb
       const email = extractVerifiedPrimaryEmail(evt.data);
       const invitedUser = email
         ? await c.env.DB.prepare(
-            `SELECT id, name FROM users
+          `SELECT id, name FROM users
              WHERE LOWER(email) = ?1 AND status = 'invited' AND clerk_user_id IS NULL`,
-          )
-            .bind(email)
-            .first<{ id: string; name: string }>()
+        )
+          .bind(email)
+          .first<{ id: string; name: string }>()
         : null;
 
       if (invitedUser) {

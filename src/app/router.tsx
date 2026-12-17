@@ -1,24 +1,32 @@
+/* eslint-disable react-refresh/only-export-components */
+import { Suspense, lazy } from 'react';
 import { createBrowserRouter } from 'react-router';
 import { SessionProvider } from '@/app/session';
 import { AppShell } from '@/components/layout/AppShell';
-import { AttendancePage } from '@/pages/AttendancePage';
-import { CommunicationsPage } from '@/pages/CommunicationsPage';
-import { DashboardPage } from '@/pages/DashboardPage';
-import { DevelopmentPage } from '@/pages/DevelopmentPage';
-import { EnquiriesPage } from '@/pages/EnquiriesPage';
-import { FeesPage } from '@/pages/FeesPage';
-import { FormsPage } from '@/pages/FormsPage';
-import { NotFoundPage } from '@/pages/PlannedModulePage';
-import { PlayerProfilePage } from '@/pages/PlayerProfilePage';
-import { PlayersPage } from '@/pages/PlayersPage';
-import { PublicConsentPage } from '@/pages/PublicConsentPage';
-import { SettingsPage } from '@/pages/SettingsPage';
-import { TournamentsPage } from '@/pages/TournamentsPage';
+import { RouteFallback, RouteSuspense } from '@/components/ui/RouteFallback';
+
+const DashboardPage = lazy(() => import('@/pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const PlayersPage = lazy(() => import('@/pages/PlayersPage').then((m) => ({ default: m.PlayersPage })));
+const PlayerProfilePage = lazy(() => import('@/pages/PlayerProfilePage').then((m) => ({ default: m.PlayerProfilePage })));
+const AttendancePage = lazy(() => import('@/pages/AttendancePage').then((m) => ({ default: m.AttendancePage })));
+const EnquiriesPage = lazy(() => import('@/pages/EnquiriesPage').then((m) => ({ default: m.EnquiriesPage })));
+const FeesPage = lazy(() => import('@/pages/FeesPage').then((m) => ({ default: m.FeesPage })));
+const DevelopmentPage = lazy(() => import('@/pages/DevelopmentPage').then((m) => ({ default: m.DevelopmentPage })));
+const FormsPage = lazy(() => import('@/pages/FormsPage').then((m) => ({ default: m.FormsPage })));
+const CommunicationsPage = lazy(() => import('@/pages/CommunicationsPage').then((m) => ({ default: m.CommunicationsPage })));
+const TournamentsPage = lazy(() => import('@/pages/TournamentsPage').then((m) => ({ default: m.TournamentsPage })));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const PublicConsentPage = lazy(() => import('@/pages/PublicConsentPage').then((m) => ({ default: m.PublicConsentPage })));
+const NotFoundPage = lazy(() => import('@/pages/PlannedModulePage').then((m) => ({ default: m.NotFoundPage })));
 
 export const router = createBrowserRouter([
   {
     path: '/consent/:token',
-    element: <PublicConsentPage />,
+    element: (
+      <Suspense fallback={<div className="min-h-dvh bg-canvas p-6"><RouteFallback /></div>}>
+        <PublicConsentPage />
+      </Suspense>
+    ),
   },
   {
     path: '/',
@@ -28,18 +36,18 @@ export const router = createBrowserRouter([
       </SessionProvider>
     ),
     children: [
-      { index: true, element: <DashboardPage /> },
-      { path: 'players', element: <PlayersPage /> },
-      { path: 'players/:playerId', element: <PlayerProfilePage /> },
-      { path: 'attendance', element: <AttendancePage /> },
-      { path: 'enquiries', element: <EnquiriesPage /> },
-      { path: 'fees', element: <FeesPage /> },
-      { path: 'development', element: <DevelopmentPage /> },
-      { path: 'forms', element: <FormsPage /> },
-      { path: 'communications', element: <CommunicationsPage /> },
-      { path: 'tournaments', element: <TournamentsPage /> },
-      { path: 'settings', element: <SettingsPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      { index: true, element: <RouteSuspense><DashboardPage /></RouteSuspense> },
+      { path: 'players', element: <RouteSuspense><PlayersPage /></RouteSuspense> },
+      { path: 'players/:playerId', element: <RouteSuspense><PlayerProfilePage /></RouteSuspense> },
+      { path: 'attendance', element: <RouteSuspense><AttendancePage /></RouteSuspense> },
+      { path: 'enquiries', element: <RouteSuspense><EnquiriesPage /></RouteSuspense> },
+      { path: 'fees', element: <RouteSuspense><FeesPage /></RouteSuspense> },
+      { path: 'development', element: <RouteSuspense><DevelopmentPage /></RouteSuspense> },
+      { path: 'forms', element: <RouteSuspense><FormsPage /></RouteSuspense> },
+      { path: 'communications', element: <RouteSuspense><CommunicationsPage /></RouteSuspense> },
+      { path: 'tournaments', element: <RouteSuspense><TournamentsPage /></RouteSuspense> },
+      { path: 'settings', element: <RouteSuspense><SettingsPage /></RouteSuspense> },
+      { path: '*', element: <RouteSuspense><NotFoundPage /></RouteSuspense> },
     ],
   },
 ]);

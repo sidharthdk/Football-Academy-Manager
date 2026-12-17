@@ -776,6 +776,17 @@ export async function updateTournamentMatch(
   return data.match;
 }
 
+export type DemoAccountId = 'stf-01' | 'stf-03' | 'stf-04';
+
+export async function createDemoSession(
+  accountId: DemoAccountId,
+): Promise<{ token: string; expiresAt: string; user: StaffMember }> {
+  return apiFetch<{ token: string; expiresAt: string; user: StaffMember }>('/api/v1/demo-auth/session', {
+    method: 'POST',
+    json: { accountId },
+  });
+}
+
 export async function upsertTournamentParticipants(
   tournamentId: string,
   input: {

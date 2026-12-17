@@ -42,6 +42,13 @@ export function TopBar({ onOpenMobileNav }: { onOpenMobileNav: () => void }) {
               </Badge>
             </span>
           )}
+          {authMode === 'staging-demo' && (
+            <span className="hidden sm:inline-flex">
+              <Badge tone="gold" dot={false}>
+                Demo environment
+              </Badge>
+            </span>
+          )}
         </div>
 
         <Menu>
