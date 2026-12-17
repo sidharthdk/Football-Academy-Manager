@@ -3,7 +3,7 @@ import { SignIn } from '@clerk/clerk-react';
 import { ArrowRight, ClipboardCheck, LogOut, ShieldAlert, TrendingUp, Trophy } from 'lucide-react';
 import { Avatar } from '@/components/ui/Avatar';
 import { Badge } from '@/components/ui/Badge';
-import { ClubRibbon, ClubShieldCrest, PitchBlueprintSvg } from '@/components/ui/BrandMark';
+import { ClubRibbon, ClubShieldCrest } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Layout';
 import { EmptyState, ErrorState, LoadingRegion, Skeleton } from '@/components/ui/States';
@@ -53,10 +53,8 @@ function MatchdayShowcasePanel() {
     <aside
       aria-label="Academy highlights"
       style={{ backgroundImage: 'linear-gradient(155deg, #3A97CF 0%, #2478AB 48%, #154C70 100%)' }}
-      className="relative flex flex-col justify-between overflow-hidden px-5 pt-7 pb-6 text-white sm:px-8 sm:pt-9 sm:pb-7 lg:col-span-6 lg:px-10 lg:py-12 xl:col-span-5"
+      className="relative flex flex-col justify-between overflow-hidden px-4 py-6 text-white sm:px-8 sm:py-8 lg:col-span-6 lg:px-9 lg:py-10 xl:col-span-5"
     >
-      <PitchBlueprintSvg className="pointer-events-none absolute inset-0 size-full" />
-
       {/* Subtle diagonal kit-collar trim along bottom-right corner */}
       <div
         aria-hidden="true"
@@ -67,37 +65,37 @@ function MatchdayShowcasePanel() {
         <span className="h-2 w-full bg-brand-amber" />
       </div>
 
-      <div className="relative z-10 flex items-center gap-3.5">
-        <ClubShieldCrest size="lg" />
-        <span className="inline-flex items-center rounded-pill bg-white/15 px-3 py-1 text-meta font-medium text-white ring-1 ring-brand-sky/45">
-          Chennai Operations · Staff Portal
-        </span>
-      </div>
+      <div className="apple-glass-panel relative z-10 my-auto rounded-[24px] p-5 sm:p-7 lg:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <ClubShieldCrest size="lg" />
+          <span className="apple-glass-pill inline-flex items-center rounded-pill px-3 py-1 text-meta font-medium text-white">
+            Chennai Operations · Staff Portal
+          </span>
+        </div>
 
-      <div className="relative z-10 mt-6 lg:my-auto lg:py-10">
-        <h1 className="text-[1.75rem] leading-tight font-semibold tracking-tight text-white sm:text-[2rem] xl:text-[2.25rem]">
+        <h1 className="apple-glass-vibrancy-title mt-5 text-[1.75rem] font-bold text-white sm:text-[2.05rem] xl:text-[2.25rem]">
           Football Academy Manager
         </h1>
         <div className="mt-3 h-1 w-14 rounded-pill bg-brand-amber" aria-hidden="true" />
-        <p className="mt-3.5 max-w-md text-table leading-relaxed text-white/90 sm:text-body">
+        <p className="apple-glass-vibrancy-body mt-3.5 max-w-md text-table font-medium leading-relaxed text-white/95 sm:text-body">
           Daily training registers, squad progression, guardian consents and matchday readiness for Chennai academy
           staff.
         </p>
 
-        <div className="mt-8 hidden gap-3 lg:grid">
+        <div className="mt-6 hidden gap-2.5 border-t border-white/20 pt-6 lg:grid">
           {SHOWCASE_HIGHLIGHTS.map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="flex items-start gap-3.5 rounded-control border border-white/15 bg-ink/20 px-4 py-3"
+                className="apple-glass-recessed flex items-start gap-3.5 rounded-[14px] px-4 py-3"
               >
-                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-amber/20 text-brand-gold ring-1 ring-brand-gold/40">
+                <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control bg-brand-amber/22 text-brand-gold ring-1 ring-brand-gold/45">
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
                   <p className="text-label font-semibold text-white">{item.title}</p>
-                  <p className="mt-0.5 text-meta text-white/80">{item.description}</p>
+                  <p className="mt-0.5 text-meta text-white/85">{item.description}</p>
                 </div>
               </div>
             );
@@ -105,7 +103,7 @@ function MatchdayShowcasePanel() {
         </div>
       </div>
 
-      <div className="relative z-10 hidden items-center justify-between border-t border-white/15 pt-5 text-meta text-white/80 lg:flex">
+      <div className="relative z-10 hidden items-center justify-between border-t border-white/15 pt-4 text-meta text-white/80 lg:flex">
         <span>Admin &amp; Coach Portal</span>
         <div className="flex items-center gap-2" aria-hidden="true">
           <span className="size-2.5 rounded-full bg-brand-blue ring-1 ring-white/40" />
@@ -159,8 +157,28 @@ export function SignInPage({
 
       <MatchdayShowcasePanel />
 
-      <main className="flex flex-1 flex-col justify-center px-4 py-8 sm:px-8 lg:col-span-6 lg:px-12 xl:col-span-7">
-        <div className="mx-auto w-full max-w-md">
+      <main className="relative flex flex-1 flex-col justify-center overflow-hidden bg-[#1d5430] px-6 py-10 sm:px-10 sm:py-12 lg:col-span-6 lg:px-14 xl:col-span-7">
+        <img
+          src="/images/login-pitch-grass.png"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 size-full object-cover"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              'linear-gradient(180deg, rgb(10 34 19 / 0.18) 0%, rgb(10 34 19 / 0.08) 50%, rgb(10 34 19 / 0.26) 100%)',
+          }}
+        />
+        {/* Clean painted white outer pitch border line */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3.5 rounded-[3px] border-2 border-white/85 shadow-[0_0_10px_rgb(255_255_255/0.22)] sm:inset-6 lg:inset-8"
+        />
+
+        <div className="relative z-10 mx-auto w-full max-w-md">
           {mode === 'clerk' ? (
             <div className="flex justify-center">
               <SignIn
@@ -178,13 +196,13 @@ export function SignInPage({
                   },
                   elements: {
                     rootBox: 'w-full flex justify-center',
-                    card: 'shadow-float border border-[#DFECF5] rounded-[12px] w-full',
+                    card: 'shadow-dialog border border-white/60 rounded-[12px] w-full',
                   },
                 }}
               />
             </div>
           ) : (
-            <Panel className="shadow-float" bodyClassName="p-5 sm:p-6 space-y-5">
+            <Panel className="shadow-dialog" bodyClassName="p-5 sm:p-6 space-y-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-heading text-ink">Sign in for local development</h2>
